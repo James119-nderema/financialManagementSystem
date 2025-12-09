@@ -1,0 +1,142 @@
+{% extends 'parent_navbar.html' %}
+
+{% block title %} Fee Balance {% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);">
+                    <div class="card-body p-4 text-white">
+                        <h2 class="mb-1"><i class="bi bi-cash-stack me-2"></i>Fee Balance</h2>
+                        <p class="mb-0 opacity-75">View invoices and payment details for {{ student.full_name }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Summary Cards -->
+        <div class="row mb-4">
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-info bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-wallet2 text-info" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-0 small">Total Fees</p>
+                                <h4 class="mb-0 text-info">KES {{ total_fees|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-cash-stack text-success" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-0 small">Total Paid</p>
+                                <h4 class="mb-0 text-success">KES {{ fees_paid|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3">
+                                <i class="bi bi-exclamation-circle text-danger" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-0 small">Balance Due</p>
+                                <h4 class="mb-0 text-danger">KES {{ balance|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoices Section -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="mb-0"><i class="bi bi-file-earmark-text me-2 text-primary"></i>All Invoices ({{ invoices|length }})</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if invoices %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="border-0 px-4">Invoice #</th>
+                                        <th class="border-0">Issue Date</th>
+                                        <th class="border-0">Due Date</th>
+                                        <th class="border-0">Items</th>
+                                        <th class="border-0">Amount</th>
+                                        <th class="border-0">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for invoice in invoices %}
+                                    <tr>
+                                        <td class="px-4 fw-semibold">{{ invoice.invoice_number }}</td>
+                                        <td>{{ invoice.issue_date|date:"M d, Y" }}</td>
+                                        <td>{{ invoice.due_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            <small class="text-muted">
+                                                {% for item in invoice.items.all|slice:":2" %}
+                                                    {{ item.item_or_service }}{% if not forloop.last %}, {% endif %}
+                                                {% endfor %}
+                                                {% if invoice.items.count > 2 %}
+                                                    <span class="badge bg-secondary">+{{ invoice.items.count|add:"-2" }} more</span>
+                                                {% endif %}
+                                            </small>
+                                        </td>
+                                        <td class="fw-semibold">KES {{ invoice.total_amount|floatformat:2 }}</td>
+                                        <td>
+                                            {% if invoice.status == 'Draft' %}
+                                            <span class="badge bg-secondary">{{ invoice.status }}</span>
+                                            {% elif invoice.status == 'Sent' %}
+                                            <span class="badge bg-info">{{ invoice.status }}</span>
+                                            {% elif invoice.status == 'Paid' %}
+                                            <span class="badge bg-success">{{ invoice.status }}</span>
+                                            {% else %}
+                                            <span class="badge bg-danger">{{ invoice.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-file-earmark-x text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3 text-muted">No Invoices Yet</h5>
+                            <p class="text-muted">No invoices have been issued yet</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer style="background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); color: #fff; padding: 20px 0; text-align: center; margin-top: 50px;">
+    <div class="container">
+        <p class="mb-0">&copy; 2025 FinancSystem. All rights reserved.</p>
+    </div>
+</footer>
+{% endblock %}

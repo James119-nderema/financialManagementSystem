@@ -1,0 +1,157 @@
+{% extends 'account_navbar.html' %}
+
+{% block title %} Invoice {{ invoice.invoice_number }} {% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+    <div class="container">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2><i class="bi bi-file-earmark-text me-2"></i>Invoice {{ invoice.invoice_number }}</h2>
+                    <div class="btn-group">
+                        <a href="{% url 'invoice_list' %}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left me-2"></i>Back to List
+                        </a>
+                        <button onclick="window.print()" class="btn btn-primary">
+                            <i class="bi bi-printer me-2"></i>Print
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Details -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-body p-5">
+                        <!-- Invoice Header -->
+                        <div class="row mb-5">
+                            <div class="col-md-6">
+                                <h3 class="text-primary mb-3">INVOICE</h3>
+                                <p class="mb-1"><strong>Invoice Number:</strong> {{ invoice.invoice_number }}</p>
+                                <p class="mb-1"><strong>Issue Date:</strong> {{ invoice.issue_date|date:"F d, Y" }}</p>
+                                <p class="mb-1"><strong>Due Date:</strong> {{ invoice.due_date|date:"F d, Y" }}</p>
+                                <p class="mb-1">
+                                    <strong>Status:</strong> 
+                                    {% if invoice.status == 'Draft' %}
+                                    <span class="badge bg-secondary">{{ invoice.status }}</span>
+                                    {% elif invoice.status == 'Sent' %}
+                                    <span class="badge bg-info">{{ invoice.status }}</span>
+                                    {% elif invoice.status == 'Paid' %}
+                                    <span class="badge bg-success">{{ invoice.status }}</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">{{ invoice.status }}</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <h4 class="mb-3">School Finance System</h4>
+                                <p class="mb-1">Finance Department</p>
+                                <p class="mb-1">Created by: {{ invoice.created_by.username }}</p>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Students List -->
+                        <div class="mb-4">
+                            <h5 class="mb-3"><i class="bi bi-people me-2"></i>Students ({{ invoice.student_count }})</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Admission No.</th>
+                                            <th>Student Name</th>
+                                            <th>Class</th>
+                                            <th>Parent Contact</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for student in invoice.students.all %}
+                                        <tr>
+                                            <td>{{ student.admission_number }}</td>
+                                            <td>{{ student.full_name }}</td>
+                                            <td>{{ student.class_name }} {{ student.stream }}</td>
+                                            <td>{{ student.parent_phone|default:"N/A" }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Invoice Items -->
+                        <div class="mb-4">
+                            <h5 class="mb-3"><i class="bi bi-list-ul me-2"></i>Invoice Items</h5>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Item/Service</th>
+                                            <th>Description</th>
+                                            <th class="text-center">Quantity</th>
+                                            <th class="text-end">Unit Price</th>
+                                            <th class="text-end">Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in items %}
+                                        <tr>
+                                            <td>{{ item.item_or_service }}</td>
+                                            <td>{{ item.description|default:"—" }}</td>
+                                            <td class="text-center">{{ item.quantity }}</td>
+                                            <td class="text-end">KES {{ item.unit_price|floatformat:2 }}</td>
+                                            <td class="text-end fw-semibold">KES {{ item.total_price|floatformat:2 }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    <tfoot class="table-light">
+                                        <tr>
+                                            <td colspan="4" class="text-end fw-bold">TOTAL AMOUNT:</td>
+                                            <td class="text-end fw-bold fs-5 text-primary">KES {{ invoice.total_amount|floatformat:2 }}</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Notes -->
+                        {% if invoice.notes %}
+                        <div class="mb-4">
+                            <h5 class="mb-3"><i class="bi bi-sticky me-2"></i>Notes</h5>
+                            <div class="alert alert-info">
+                                {{ invoice.notes }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Footer -->
+                        <hr class="my-4">
+                        <div class="row mt-4">
+                            <div class="col-12 text-center text-muted">
+                                <small>Thank you for your payment. Please make payments before the due date.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, nav, .navbar {
+        display: none !important;
+    }
+    body {
+        background: white !important;
+    }
+}
+</style>
+{% endblock %}

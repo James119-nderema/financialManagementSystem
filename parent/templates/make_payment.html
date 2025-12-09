@@ -1,0 +1,360 @@
+{% extends 'parent_navbar.html' %}
+
+{% block title %} Make Payment {% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);">
+                    <div class="card-body p-4 text-white">
+                        <h2 class="mb-1"><i class="bi bi-credit-card me-2"></i>Make Payment</h2>
+                        <p class="mb-0 opacity-75">Pay school fees for {{ student.full_name }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="row mb-4">
+            <div class="col-12">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-{% if 'success' in message.tags %}check-circle{% elif 'danger' in message.tags or 'error' in message.tags %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <!-- Payment Form -->
+            <div class="col-lg-8 mb-4">
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="mb-0"><i class="bi bi-wallet2 me-2 text-primary"></i>Payment Details</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post" id="paymentForm">
+                            {% csrf_token %}
+                            
+                            <!-- Amount Input -->
+                            <div class="mb-4">
+                                <label for="amount" class="form-label fw-semibold">Amount to Pay (KES) <span class="text-danger">*</span></label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text">KES</span>
+                                    <input type="number" class="form-control" id="amount" name="amount" 
+                                           placeholder="0.00" step="0.01" min="1" max="{{ balance }}" 
+                                           value="{{ balance }}" required>
+                                </div>
+                                <small class="text-muted">Outstanding Balance: KES {{ balance|floatformat:2 }}</small>
+                            </div>
+
+                            <!-- Quick Amount Buttons -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Quick Amount Selection</label>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <button type="button" class="btn btn-outline-primary quick-amount" data-amount="{{ balance|floatformat:0 }}">
+                                        Full Balance (KES {{ balance|floatformat:0 }})
+                                    </button>
+                                    {% if balance >= 2 %}
+                                    <button type="button" class="btn btn-outline-secondary quick-amount" data-amount="{{ balance|floatformat:0|add:'0'|floatformat:0|slice:':-1'|add:'0'|floatformat:0|slice:':3' }}50.00">
+                                        Half (KES {{ balance|floatformat:0|add:'0'|floatformat:0|slice:':-1'|add:'0'|floatformat:0|slice:':3' }}{{ balance|floatformat:0|add:'0'|floatformat:0|slice:'-1'|floatformat:0|divisibleby:'2'|yesno:'0,5' }})
+                                    </button>
+                                    {% endif %}
+                                    <button type="button" class="btn btn-outline-secondary quick-amount" data-amount="5000">
+                                        KES 5,000
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary quick-amount" data-amount="10000">
+                                        KES 10,000
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary quick-amount" data-amount="20000">
+                                        KES 20,000
+                                    </button>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Payment Method Selection -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">Select Payment Method <span class="text-danger">*</span></label>
+                                
+                                <!-- M-Pesa -->
+                                <div class="payment-method-card mb-3" data-method="mpesa">
+                                    <input type="radio" class="btn-check" name="payment_method" id="mpesa" value="mpesa" checked>
+                                    <label class="btn btn-outline-success d-flex align-items-center justify-content-between w-100 p-3" for="mpesa">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-phone-fill fs-3 me-3"></i>
+                                            <div class="text-start">
+                                                <div class="fw-bold">M-Pesa</div>
+                                                <small class="text-muted">Pay via Lipa na M-Pesa</small>
+                                            </div>
+                                        </div>
+                                        <i class="bi bi-check-circle-fill fs-4"></i>
+                                    </label>
+                                </div>
+
+                                <!-- Bank Transfer -->
+                                <div class="payment-method-card mb-3" data-method="bank">
+                                    <input type="radio" class="btn-check" name="payment_method" id="bank" value="bank">
+                                    <label class="btn btn-outline-primary d-flex align-items-center justify-content-between w-100 p-3" for="bank">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-bank fs-3 me-3"></i>
+                                            <div class="text-start">
+                                                <div class="fw-bold">Bank Transfer</div>
+                                                <small class="text-muted">Direct bank payment</small>
+                                            </div>
+                                        </div>
+                                        <i class="bi bi-check-circle-fill fs-4"></i>
+                                    </label>
+                                </div>
+
+                                <!-- Cash -->
+                                <div class="payment-method-card mb-3" data-method="cash">
+                                    <input type="radio" class="btn-check" name="payment_method" id="cash" value="cash">
+                                    <label class="btn btn-outline-secondary d-flex align-items-center justify-content-between w-100 p-3" for="cash">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-cash-stack fs-3 me-3"></i>
+                                            <div class="text-start">
+                                                <div class="fw-bold">Cash Payment</div>
+                                                <small class="text-muted">Pay at school office</small>
+                                            </div>
+                                        </div>
+                                        <i class="bi bi-check-circle-fill fs-4"></i>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- M-Pesa Details (Shown when M-Pesa is selected) -->
+                            <div id="mpesaDetails" class="mb-4">
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    <strong>M-Pesa Payment Process:</strong>
+                                    <ol class="mb-0 mt-2">
+                                        <li>Enter your M-Pesa phone number below</li>
+                                        <li>Click "Pay Now" button</li>
+                                        <li>You will receive an STK push notification on your phone</li>
+                                        <li>Enter your M-Pesa PIN to complete payment</li>
+                                    </ol>
+                                </div>
+                                
+                                <label for="phone_number" class="form-label fw-semibold">M-Pesa Phone Number <span class="text-danger">*</span></label>
+                                <div class="input-group">
+                                    <span class="input-group-text">+254</span>
+                                    <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                                           placeholder="7XXXXXXXX" pattern="[7][0-9]{8}" 
+                                           value="{{ parent.phone|slice:'1:' }}" required>
+                                </div>
+                                <small class="text-muted">Enter phone number without country code (e.g., 712345678)</small>
+                            </div>
+
+                            <!-- Bank Details (Shown when Bank is selected) -->
+                            <div id="bankDetails" class="mb-4" style="display: none;">
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    <strong>Bank Payment Instructions:</strong>
+                                    <p class="mb-0 mt-2">Please transfer the amount to any of the following bank accounts:</p>
+                                </div>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6 class="fw-bold text-success">Equity Bank</h6>
+                                                <p class="mb-1"><strong>Account Name:</strong> School Finance Account</p>
+                                                <p class="mb-1"><strong>Account Number:</strong> 0123456789</p>
+                                                <p class="mb-0"><strong>Branch:</strong> Nairobi Branch</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6 class="fw-bold text-primary">KCB Bank</h6>
+                                                <p class="mb-1"><strong>Account Name:</strong> School Finance Account</p>
+                                                <p class="mb-1"><strong>Account Number:</strong> 1234567890</p>
+                                                <p class="mb-0"><strong>Branch:</strong> Nairobi Branch</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6 class="fw-bold text-danger">Co-operative Bank</h6>
+                                                <p class="mb-1"><strong>Account Name:</strong> School Finance Account</p>
+                                                <p class="mb-1"><strong>Account Number:</strong> 0987654321</p>
+                                                <p class="mb-0"><strong>Branch:</strong> Nairobi Branch</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <div class="card">
+                                            <div class="card-body">
+                                                <h6 class="fw-bold" style="color: #FF6600;">NCBA Bank</h6>
+                                                <p class="mb-1"><strong>Account Name:</strong> School Finance Account</p>
+                                                <p class="mb-1"><strong>Account Number:</strong> 5678901234</p>
+                                                <p class="mb-0"><strong>Branch:</strong> Nairobi Branch</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <label for="bank_reference" class="form-label fw-semibold mt-3">Transaction Reference Number</label>
+                                <input type="text" class="form-control" id="bank_reference" name="bank_reference" 
+                                       placeholder="Enter bank transaction reference">
+                                <small class="text-muted">Enter the reference number from your bank transaction</small>
+                            </div>
+
+                            <!-- Cash Details (Shown when Cash is selected) -->
+                            <div id="cashDetails" class="mb-4" style="display: none;">
+                                <div class="alert alert-secondary">
+                                    <i class="bi bi-cash me-2"></i>
+                                    <strong>Cash Payment Instructions:</strong>
+                                    <p class="mb-0 mt-2">Please visit the school finance office during working hours (Monday - Friday, 8:00 AM - 5:00 PM) to make your cash payment. Remember to collect your receipt.</p>
+                                </div>
+                            </div>
+
+                            <!-- Payment Description -->
+                            <div class="mb-4">
+                                <label for="description" class="form-label fw-semibold">Payment Description (Optional)</label>
+                                <textarea class="form-control" id="description" name="description" rows="2" 
+                                          placeholder="e.g., Term 1 Fees, Transport, Uniform...">School Fees Payment</textarea>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-success btn-lg px-5" id="payButton">
+                                    <i class="bi bi-check-circle me-2"></i>Pay Now
+                                </button>
+                                <a href="{% url 'parent_dashboard' %}" class="btn btn-outline-secondary btn-lg px-4">
+                                    <i class="bi bi-x-circle me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Summary -->
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="mb-0"><i class="bi bi-receipt me-2 text-primary"></i>Payment Summary</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="mb-3">
+                            <small class="text-muted">Student</small>
+                            <div class="fw-bold">{{ student.full_name }}</div>
+                            <div class="text-muted small">{{ student.admission_number }}</div>
+                        </div>
+                        <hr>
+                        <div class="mb-2 d-flex justify-content-between">
+                            <span>Total Fees:</span>
+                            <span class="fw-bold">KES {{ total_fees|floatformat:2 }}</span>
+                        </div>
+                        <div class="mb-2 d-flex justify-content-between text-success">
+                            <span>Amount Paid:</span>
+                            <span class="fw-bold">KES {{ fees_paid|floatformat:2 }}</span>
+                        </div>
+                        <div class="mb-3 d-flex justify-content-between text-danger">
+                            <span>Balance Due:</span>
+                            <span class="fw-bold fs-5">KES {{ balance|floatformat:2 }}</span>
+                        </div>
+                        <hr>
+                        <div class="alert alert-info mb-0">
+                            <small><i class="bi bi-info-circle me-2"></i>Payment will be confirmed within 2-5 minutes for M-Pesa payments.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Unpaid Invoices -->
+                {% if unpaid_invoices %}
+                <div class="card border-0 shadow mt-4" style="border-radius: 15px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h6 class="mb-0"><i class="bi bi-file-earmark-text me-2 text-warning"></i>Unpaid Invoices</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for invoice in unpaid_invoices|slice:":3" %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="fw-bold small">{{ invoice.invoice_number }}</div>
+                                        <small class="text-muted">Due: {{ invoice.due_date|date:"M d, Y" }}</small>
+                                    </div>
+                                    <span class="badge bg-warning">KES {{ invoice.total_amount|floatformat:0 }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const mpesaRadio = document.getElementById('mpesa');
+    const bankRadio = document.getElementById('bank');
+    const cashRadio = document.getElementById('cash');
+    const mpesaDetails = document.getElementById('mpesaDetails');
+    const bankDetails = document.getElementById('bankDetails');
+    const cashDetails = document.getElementById('cashDetails');
+    const phoneInput = document.getElementById('phone_number');
+    const bankRefInput = document.getElementById('bank_reference');
+    const payButton = document.getElementById('payButton');
+
+    // Payment method toggle
+    function togglePaymentDetails() {
+        mpesaDetails.style.display = mpesaRadio.checked ? 'block' : 'none';
+        bankDetails.style.display = bankRadio.checked ? 'block' : 'none';
+        cashDetails.style.display = cashRadio.checked ? 'block' : 'none';
+        
+        // Update required fields
+        phoneInput.required = mpesaRadio.checked;
+        bankRefInput.required = false; // Bank reference is optional
+        
+        // Update button text
+        if (mpesaRadio.checked) {
+            payButton.innerHTML = '<i class="bi bi-phone me-2"></i>Pay with M-Pesa';
+            payButton.className = 'btn btn-success btn-lg px-5';
+        } else if (bankRadio.checked) {
+            payButton.innerHTML = '<i class="bi bi-bank me-2"></i>Submit Bank Payment';
+            payButton.className = 'btn btn-primary btn-lg px-5';
+        } else {
+            payButton.innerHTML = '<i class="bi bi-cash me-2"></i>Record Cash Intent';
+            payButton.className = 'btn btn-secondary btn-lg px-5';
+        }
+    }
+
+    mpesaRadio.addEventListener('change', togglePaymentDetails);
+    bankRadio.addEventListener('change', togglePaymentDetails);
+    cashRadio.addEventListener('change', togglePaymentDetails);
+
+    // Quick amount buttons
+    document.querySelectorAll('.quick-amount').forEach(button => {
+        button.addEventListener('click', function() {
+            document.getElementById('amount').value = this.dataset.amount;
+        });
+    });
+
+    // Initialize
+    togglePaymentDetails();
+});
+</script>
+
+<footer style="background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); color: #fff; padding: 20px 0; text-align: center; margin-top: 50px;">
+    <div class="container">
+        <p class="mb-0">&copy; 2025 FinancSystem. All rights reserved.</p>
+    </div>
+</footer>
+{% endblock %}

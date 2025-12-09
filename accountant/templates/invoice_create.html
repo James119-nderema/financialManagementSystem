@@ -1,0 +1,303 @@
+{% extends 'account_navbar.html' %}
+
+{% block title %} Create Invoice {% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);">
+                    <div class="card-body p-4 text-white">
+                        <h2 class="mb-1"><i class="bi bi-file-earmark-plus me-2"></i>Create Invoice</h2>
+                        <p class="mb-0 opacity-75">Generate invoices for students</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div class="row mb-4">
+            <div class="col-12">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-{% if 'success' in message.tags %}check-circle{% elif 'danger' in message.tags %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-body p-4">
+                        <form method="post" id="invoiceForm">
+                            {% csrf_token %}
+                            
+                            <!-- Student Selection -->
+                            <div class="mb-4">
+                                <h5 class="mb-3"><i class="bi bi-people me-2 text-primary"></i>Select Students</h5>
+                                <div class="row">
+                                    <div class="col-md-4 mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="student_selection" id="single" value="single" checked>
+                                            <label class="form-check-label" for="single">
+                                                Single Student
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="student_selection" id="multiple" value="multiple">
+                                            <label class="form-check-label" for="multiple">
+                                                Multiple Students
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="student_selection" id="all" value="all">
+                                            <label class="form-check-label" for="all">
+                                                All Students
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Single Student Dropdown -->
+                                <div id="singleStudentDiv" class="mt-3">
+                                    <label for="single_student" class="form-label">Select Student</label>
+                                    <select class="form-select" id="single_student" name="single_student">
+                                        <option value="">Choose student...</option>
+                                        {% for student in students %}
+                                        <option value="{{ student.id }}">{{ student.admission_number }} - {{ student.full_name }} ({{ student.class_name }})</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Multiple Students Selection -->
+                                <div id="multipleStudentsDiv" class="mt-3" style="display: none;">
+                                    <label class="form-label">Select Students (Hold Ctrl/Cmd to select multiple)</label>
+                                    <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; padding: 15px;">
+                                        {% for student in students %}
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" name="selected_students" value="{{ student.id }}" id="student_{{ student.id }}">
+                                            <label class="form-check-label" for="student_{{ student.id }}">
+                                                {{ student.admission_number }} - {{ student.full_name }} ({{ student.class_name }})
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <!-- All Students Info -->
+                                <div id="allStudentsDiv" class="mt-3 alert alert-info" style="display: none;">
+                                    <i class="bi bi-info-circle me-2"></i>Invoice will be created for all {{ students|length }} students.
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Invoice Items -->
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="mb-0"><i class="bi bi-list-ul me-2 text-primary"></i>Invoice Items</h5>
+                                    <button type="button" class="btn btn-success btn-sm" id="addItemBtn">
+                                        <i class="bi bi-plus-circle me-1"></i>Add Item
+                                    </button>
+                                </div>
+
+                                <div id="itemsContainer">
+                                    <!-- First item -->
+                                    <div class="item-row card mb-3 p-3">
+                                        <div class="row g-3">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Item/Service <span class="text-danger">*</span></label>
+                                                <input type="text" class="form-control item-service" placeholder="e.g., School Fees" required>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label class="form-label">Description</label>
+                                                <input type="text" class="form-control item-description" placeholder="Optional">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Quantity</label>
+                                                <input type="number" class="form-control item-quantity" value="1" min="1">
+                                            </div>
+                                            <div class="col-md-2">
+                                                <label class="form-label">Unit Price <span class="text-danger">*</span></label>
+                                                <input type="number" class="form-control item-price" placeholder="0.00" step="0.01" min="0" required>
+                                            </div>
+                                            <div class="col-md-1 d-flex align-items-end">
+                                                <button type="button" class="btn btn-danger btn-sm remove-item-btn" style="display: none;">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-end mt-3">
+                                    <h4>Total: KES <span id="totalAmount">0.00</span></h4>
+                                </div>
+                            </div>
+
+                            <hr class="my-4">
+
+                            <!-- Invoice Details -->
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <label for="due_date" class="form-label">Due Date <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" id="due_date" name="due_date" value="{{ default_due_date }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" name="status">
+                                        <option value="Draft">Draft</option>
+                                        <option value="Sent" selected>Sent</option>
+                                        <option value="Paid">Paid</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="notes" class="form-label">Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Additional notes..."></textarea>
+                            </div>
+
+                            <!-- Hidden field for items data -->
+                            <input type="hidden" name="items_data" id="items_data">
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="bi bi-check-circle me-2"></i>Create Invoice
+                                </button>
+                                <a href="{% url 'invoice_list' %}" class="btn btn-secondary px-4">
+                                    <i class="bi bi-x-circle me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const singleRadio = document.getElementById('single');
+    const multipleRadio = document.getElementById('multiple');
+    const allRadio = document.getElementById('all');
+    const singleDiv = document.getElementById('singleStudentDiv');
+    const multipleDiv = document.getElementById('multipleStudentsDiv');
+    const allDiv = document.getElementById('allStudentsDiv');
+    const addItemBtn = document.getElementById('addItemBtn');
+    const itemsContainer = document.getElementById('itemsContainer');
+    const form = document.getElementById('invoiceForm');
+
+    // Student selection toggle
+    singleRadio.addEventListener('change', function() {
+        singleDiv.style.display = 'block';
+        multipleDiv.style.display = 'none';
+        allDiv.style.display = 'none';
+    });
+
+    multipleRadio.addEventListener('change', function() {
+        singleDiv.style.display = 'none';
+        multipleDiv.style.display = 'block';
+        allDiv.style.display = 'none';
+    });
+
+    allRadio.addEventListener('change', function() {
+        singleDiv.style.display = 'none';
+        multipleDiv.style.display = 'none';
+        allDiv.style.display = 'block';
+    });
+
+    // Add item button
+    addItemBtn.addEventListener('click', function() {
+        const newItem = document.querySelector('.item-row').cloneNode(true);
+        newItem.querySelectorAll('input').forEach(input => input.value = '');
+        newItem.querySelector('.item-quantity').value = '1';
+        newItem.querySelector('.remove-item-btn').style.display = 'block';
+        itemsContainer.appendChild(newItem);
+        updateRemoveButtons();
+        updateTotal();
+    });
+
+    // Remove item
+    itemsContainer.addEventListener('click', function(e) {
+        if (e.target.closest('.remove-item-btn')) {
+            e.target.closest('.item-row').remove();
+            updateRemoveButtons();
+            updateTotal();
+        }
+    });
+
+    // Update total on input change
+    itemsContainer.addEventListener('input', function() {
+        updateTotal();
+    });
+
+    function updateRemoveButtons() {
+        const items = document.querySelectorAll('.item-row');
+        items.forEach((item, index) => {
+            const removeBtn = item.querySelector('.remove-item-btn');
+            if (items.length > 1) {
+                removeBtn.style.display = 'block';
+            } else {
+                removeBtn.style.display = 'none';
+            }
+        });
+    }
+
+    function updateTotal() {
+        let total = 0;
+        document.querySelectorAll('.item-row').forEach(row => {
+            const quantity = parseFloat(row.querySelector('.item-quantity').value) || 0;
+            const price = parseFloat(row.querySelector('.item-price').value) || 0;
+            total += quantity * price;
+        });
+        document.getElementById('totalAmount').textContent = total.toFixed(2);
+    }
+
+    // Form submission
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Collect items data
+        const items = [];
+        document.querySelectorAll('.item-row').forEach(row => {
+            const item = {
+                item_or_service: row.querySelector('.item-service').value,
+                description: row.querySelector('.item-description').value,
+                quantity: row.querySelector('.item-quantity').value,
+                unit_price: row.querySelector('.item-price').value
+            };
+            if (item.item_or_service && item.unit_price) {
+                items.push(item);
+            }
+        });
+
+        if (items.length === 0) {
+            alert('Please add at least one item to the invoice.');
+            return;
+        }
+
+        // Set items data
+        document.getElementById('items_data').value = JSON.stringify(items);
+        
+        // Submit form
+        form.submit();
+    });
+
+    // Initialize
+    updateTotal();
+});
+</script>
+{% endblock %}

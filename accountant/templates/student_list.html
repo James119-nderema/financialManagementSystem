@@ -1,0 +1,212 @@
+{% extends 'account_navbar.html' %}
+
+{% block title %} All Students {% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);">
+                    <div class="card-body p-4 text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="mb-1"><i class="bi bi-people me-2"></i>All Students</h2>
+                                <p class="mb-0 opacity-75">Total: {{ students|length }} students</p>
+                            </div>
+                            <a href="{% url 'student_upload' %}" class="btn btn-light">
+                                <i class="bi bi-cloud-upload me-2"></i>Upload Students
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-body p-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-4 mb-2 mb-md-0">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Search students...">
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-2 mb-md-0">
+                                <select class="form-select" id="classFilter">
+                                    <option value="">All Classes</option>
+                                    <option value="Form 1">Form 1</option>
+                                    <option value="Form 2">Form 2</option>
+                                    <option value="Form 3">Form 3</option>
+                                    <option value="Form 4">Form 4</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 mb-2 mb-md-0">
+                                <select class="form-select" id="statusFilter">
+                                    <option value="">All Status</option>
+                                    <option value="cleared">Cleared</option>
+                                    <option value="balance">With Balance</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-outline-primary w-100" onclick="exportToCSV()">
+                                    <i class="bi bi-download me-1"></i>Export
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-body p-0">
+                        {% if students %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="studentsTable">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="border-0 px-4">#</th>
+                                        <th class="border-0">Adm No</th>
+                                        <th class="border-0">Student Name</th>
+                                        <th class="border-0">Class</th>
+                                        <th class="border-0">Gender</th>
+                                        <th class="border-0">Total Fees</th>
+                                        <th class="border-0">Paid</th>
+                                        <th class="border-0">Balance</th>
+                                        <th class="border-0">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr class="student-row" data-class="{{ student.class_name }}" data-balance="{{ student.balance }}">
+                                        <td class="px-4">{{ forloop.counter }}</td>
+                                        <td>
+                                            <span class="badge bg-primary">{{ student.admission_number }}</span>
+                                        </td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <div class="rounded-circle bg-{{ forloop.counter|divisibleby:2|yesno:'success,primary' }} text-white d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-size: 0.8rem;">
+                                                    {{ student.first_name|slice:":1" }}{{ student.last_name|slice:":1" }}
+                                                </div>
+                                                <div>
+                                                    <strong>{{ student.first_name }} {{ student.last_name }}</strong>
+                                                    {% if student.parent_phone %}
+                                                    <br><small class="text-muted">{{ student.parent_phone }}</small>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>{{ student.class_name }} {{ student.stream }}</td>
+                                        <td>{{ student.gender|default:"-" }}</td>
+                                        <td>KES {{ student.total_fees|floatformat:0 }}</td>
+                                        <td class="text-success">KES {{ student.fees_paid|floatformat:0 }}</td>
+                                        <td>
+                                            {% if student.balance > 0 %}
+                                            <span class="text-danger fw-bold">KES {{ student.balance|floatformat:0 }}</span>
+                                            {% else %}
+                                            <span class="badge bg-success">Cleared</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="#" class="btn btn-outline-primary" title="View">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a href="#" class="btn btn-outline-success" title="Add Payment">
+                                                    <i class="bi bi-plus-lg"></i>
+                                                </a>
+                                                <a href="#" class="btn btn-outline-secondary" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3 text-muted">No Students Found</h5>
+                            <p class="text-muted">Upload a CSV or Excel file to add students</p>
+                            <a href="{% url 'student_upload' %}" class="btn btn-primary">
+                                <i class="bi bi-cloud-upload me-2"></i>Upload Students
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer style="background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%); color: #fff; padding: 20px 0; text-align: center;">
+    <div class="container">
+        <p class="mb-0">&copy; 2025 FinancSystem. All rights reserved.</p>
+    </div>
+</footer>
+
+<script>
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        filterTable();
+    });
+
+    document.getElementById('classFilter').addEventListener('change', function() {
+        filterTable();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', function() {
+        filterTable();
+    });
+
+    function filterTable() {
+        const searchValue = document.getElementById('searchInput').value.toLowerCase();
+        const classValue = document.getElementById('classFilter').value;
+        const statusValue = document.getElementById('statusFilter').value;
+        const rows = document.querySelectorAll('.student-row');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            const rowClass = row.dataset.class;
+            const balance = parseFloat(row.dataset.balance);
+
+            let show = true;
+
+            // Search filter
+            if (searchValue && !text.includes(searchValue)) {
+                show = false;
+            }
+
+            // Class filter
+            if (classValue && !rowClass.includes(classValue)) {
+                show = false;
+            }
+
+            // Status filter
+            if (statusValue === 'cleared' && balance > 0) {
+                show = false;
+            } else if (statusValue === 'balance' && balance <= 0) {
+                show = false;
+            }
+
+            row.style.display = show ? '' : 'none';
+        });
+    }
+
+    function exportToCSV() {
+        alert('Export functionality coming soon!');
+    }
+</script>
+{% endblock %}
+

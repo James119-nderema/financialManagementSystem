@@ -1,0 +1,196 @@
+{% extends 'parent_navbar.html' %}
+
+{% block title %} Parent Dashboard {% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+    <div class="container-fluid">
+        <!-- Messages -->
+        {% if messages %}
+        <div class="row mb-4">
+            <div class="col-12">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Welcome Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);">
+                    <div class="card-body p-4 text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h2 class="mb-1"><i class="bi bi-person-circle me-2"></i>Welcome, {{ parent.user.username }}!</h2>
+                                <p class="mb-0 opacity-75">Viewing fee details for {{ student.full_name }}</p>
+                            </div>
+                            <a href="{% url 'parent_logout' %}" class="btn btn-light">
+                                <i class="bi bi-box-arrow-left me-2"></i>Logout
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Info Card -->
+        <div class="row mb-4">
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+                    <div class="card-body text-center p-4">
+                        <div class="rounded-circle bg-danger d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-person-fill text-white" style="font-size: 2.5rem;"></i>
+                        </div>
+                        <h4>{{ student.first_name }} {{ student.last_name }}</h4>
+                        <p class="text-muted mb-1">Admission No: <strong>{{ student.admission_number }}</strong></p>
+                        <p class="text-muted mb-1">Class: <strong>{{ student.class_name }} {{ student.stream }}</strong></p>
+                        {% if student.gender %}
+                        <p class="text-muted mb-0">Gender: <strong>{{ student.gender }}</strong></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                                        <i class="bi bi-cash-stack text-success" style="font-size: 1.5rem;"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-muted mb-0 small">Total Paid</p>
+                                        <h4 class="mb-0 text-success">KES {{ student.fees_paid|floatformat:0 }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3">
+                                        <i class="bi bi-exclamation-circle text-danger" style="font-size: 1.5rem;"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-muted mb-0 small">Balance Due</p>
+                                        <h4 class="mb-0 text-danger">KES {{ student.balance|floatformat:0 }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3">
+                                        <i class="bi bi-wallet2 text-primary" style="font-size: 1.5rem;"></i>
+                                    </div>
+                                    <div>
+                                        <p class="text-muted mb-0 small">Total Fees</p>
+                                        <h4 class="mb-0 text-primary">KES {{ student.total_fees|floatformat:0 }}</h4>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment History & Actions -->
+        <div class="row">
+            <div class="col-lg-8 mb-4">
+                <!-- Recent Payment History Section -->
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-header bg-white border-0 p-4 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Payment History</h5>
+                        <a href="{% url 'fee_balance' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if payments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th class="border-0 px-4">Date</th>
+                                        <th class="border-0">Description</th>
+                                        <th class="border-0">Amount</th>
+                                        <th class="border-0">Method</th>
+                                        <th class="border-0">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in payments %}
+                                    <tr>
+                                        <td class="px-4">{{ payment.payment_date|date:"M d, Y" }}</td>
+                                        <td>{{ payment.description|default:"Fee Payment" }}</td>
+                                        <td class="fw-semibold">KES {{ payment.amount|floatformat:2 }}</td>
+                                        <td>{{ payment.payment_method }}</td>
+                                        <td><span class="badge bg-success">Paid</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-receipt text-muted" style="font-size: 4rem;"></i>
+                            <h5 class="mt-3 text-muted">No Payment History</h5>
+                            <p class="text-muted">No payments have been recorded yet</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                </div>
+            </div>
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow" style="border-radius: 15px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="mb-0"><i class="bi bi-lightning-charge me-2 text-primary"></i>Quick Actions</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <a href="#" class="btn btn-primary w-100 mb-3 py-3" style="background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); border: none;">
+                            <i class="bi bi-credit-card me-2"></i>Make Payment
+                        </a>
+                        <a href="#" class="btn btn-outline-danger w-100 mb-3 py-3">
+                            <i class="bi bi-download me-2"></i>Download Statement
+                        </a>
+                        <a href="#" class="btn btn-outline-secondary w-100 py-3">
+                            <i class="bi bi-chat-dots me-2"></i>Contact Accountant
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Parent Info -->
+                <div class="card border-0 shadow mt-4" style="border-radius: 15px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="mb-0"><i class="bi bi-person-badge me-2 text-primary"></i>Account Info</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <p class="mb-2"><i class="bi bi-person me-2 text-muted"></i><strong>Username:</strong> {{ parent.user.username }}</p>
+                        <p class="mb-2"><i class="bi bi-envelope me-2 text-muted"></i><strong>Email:</strong> {{ parent.user.email }}</p>
+                        <p class="mb-2"><i class="bi bi-phone me-2 text-muted"></i><strong>Phone:</strong> {{ parent.phone|default:"Not provided" }}</p>
+                        <p class="mb-0"><i class="bi bi-heart me-2 text-muted"></i><strong>Relationship:</strong> {{ parent.relationship }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer style="background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); color: #fff; padding: 20px 0; text-align: center;">
+    <div class="container">
+        <p class="mb-0">&copy; 2025 FinancSystem. All rights reserved.</p>
+    </div>
+</footer>
+{% endblock %}
