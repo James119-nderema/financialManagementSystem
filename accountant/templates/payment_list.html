@@ -1,0 +1,241 @@
+{% extends 'account_navbar.html' %}
+
+{% block title %} Payment Records {% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background-color: #f8f9fa; padding: 30px;">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="fw-bold text-dark mb-1"><i class="bi bi-cash-stack me-2" style="color: #1a73e8;"></i>Payment Records</h2>
+                        <p class="text-muted">View all payment transactions</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #1a73e8;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-3 me-3" style="background-color: #e3f2fd;">
+                                <i class="bi bi-receipt" style="font-size: 1.8rem; color: #1a73e8;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-1 small fw-semibold">TOTAL PAYMENTS</p>
+                                <h4 class="mb-0 fw-bold" style="color: #1a73e8;">{{ total_count }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #28a745;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-3 me-3" style="background-color: #d4edda;">
+                                <i class="bi bi-cash-coin" style="font-size: 1.8rem; color: #28a745;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-1 small fw-semibold">TOTAL AMOUNT</p>
+                                <h4 class="mb-0 fw-bold" style="color: #28a745;">KES {{ total_amount|floatformat:2 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-body p-3">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-4">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control" id="searchInput" placeholder="Search by student name or admission no...">
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="methodFilter">
+                                    <option value="">All Payment Methods</option>
+                                    <option value="M-Pesa">M-Pesa</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="Cash">Cash</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="date" class="form-control" id="dateFilter" placeholder="Filter by date">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-outline-primary w-100" onclick="exportToCSV()">
+                                    <i class="bi bi-download me-1"></i>Export
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payments Table -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-body p-0">
+                        {% if payments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="paymentsTable">
+                                <thead style="background-color: #f8f9fa;">
+                                    <tr>
+                                        <th class="border-0 px-4 py-3 small fw-semibold text-muted">#</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">DATE</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">STUDENT</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">ADM NO</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">AMOUNT</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">METHOD</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">REFERENCE</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">DESCRIPTION</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">RECORDED BY</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in payments %}
+                                    <tr class="payment-row" data-method="{{ payment.payment_method }}" data-date="{{ payment.payment_date|date:'Y-m-d' }}">
+                                        <td class="px-4 py-3 small text-muted">{{ forloop.counter }}</td>
+                                        <td class="py-3 small">{{ payment.payment_date|date:"M d, Y" }}</td>
+                                        <td class="py-3 fw-semibold">{{ payment.student.full_name }}</td>
+                                        <td class="py-3 small">{{ payment.student.admission_number }}</td>
+                                        <td class="py-3 fw-bold" style="color: #28a745;">KES {{ payment.amount|floatformat:2 }}</td>
+                                        <td class="py-3">
+                                            <span class="badge" style="
+                                                {% if payment.payment_method == 'M-Pesa' %}
+                                                background-color: #28a745; color: white;
+                                                {% elif payment.payment_method == 'Bank Transfer' %}
+                                                background-color: #1a73e8; color: white;
+                                                {% else %}
+                                                background-color: #6c757d; color: white;
+                                                {% endif %}
+                                            ">{{ payment.payment_method }}</span>
+                                        </td>
+                                        <td class="py-3 small text-muted">{{ payment.reference_number|default:"N/A" }}</td>
+                                        <td class="py-3 small">{{ payment.description|default:"Fee Payment" }}</td>
+                                        <td class="py-3 small text-muted">{{ payment.recorded_by.username|default:"System" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-receipt text-muted" style="font-size: 4rem;"></i>
+                            <p class="text-muted mt-3 mb-0">No payment records found</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="py-4 mt-5" style="background-color: white; border-top: 1px solid #e0e0e0;">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12 text-center">
+                <p class="mb-0 small" style="color: #6c757d;">© 2024 Finance System. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+// Search functionality
+document.getElementById('searchInput').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const rows = document.querySelectorAll('.payment-row');
+    
+    rows.forEach(row => {
+        const studentName = row.cells[2].textContent.toLowerCase();
+        const admNo = row.cells[3].textContent.toLowerCase();
+        const description = row.cells[7].textContent.toLowerCase();
+        
+        if (studentName.includes(searchTerm) || admNo.includes(searchTerm) || description.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+// Payment method filter
+document.getElementById('methodFilter').addEventListener('change', function() {
+    const method = this.value;
+    const rows = document.querySelectorAll('.payment-row');
+    
+    rows.forEach(row => {
+        if (method === '' || row.dataset.method === method) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+// Date filter
+document.getElementById('dateFilter').addEventListener('change', function() {
+    const selectedDate = this.value;
+    const rows = document.querySelectorAll('.payment-row');
+    
+    rows.forEach(row => {
+        if (selectedDate === '' || row.dataset.date === selectedDate) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+
+// Export to CSV
+function exportToCSV() {
+    const table = document.getElementById('paymentsTable');
+    let csv = [];
+    
+    // Get headers
+    const headers = Array.from(table.querySelectorAll('thead th'))
+        .map(th => th.textContent.trim());
+    csv.push(headers.join(','));
+    
+    // Get visible rows
+    const rows = Array.from(table.querySelectorAll('tbody tr'))
+        .filter(row => row.style.display !== 'none');
+    
+    rows.forEach(row => {
+        const cols = Array.from(row.querySelectorAll('td'))
+            .map(td => '"' + td.textContent.trim().replace(/"/g, '""') + '"');
+        csv.push(cols.join(','));
+    });
+    
+    // Download
+    const csvContent = csv.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'payments_' + new Date().toISOString().split('T')[0] + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+</script>
+
+{% endblock %}

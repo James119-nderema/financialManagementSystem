@@ -10,4 +10,5 @@ urlpatterns = [
     path('contact/', views.contact, name='contact'),
     path('accountant/', include('accountant.urls')),
     path('parent/', include('parent.urls')),
+    path('mpesa/', include('django_daraja.urls')),
 ]

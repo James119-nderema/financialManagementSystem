@@ -264,12 +264,12 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'about' %}">
+                        <a class="nav-link" href="#">
                             <i class="bi bi-info-circle me-1"></i>About
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="{% url 'contact' %}">
+                        <a class="nav-link" href="#">
                             <i class="bi bi-envelope me-1"></i>Contact
                         </a>
                     </li>
@@ -318,46 +318,202 @@
 
     {% block content %}
     <!-- Hero Section -->
-    <section class="hero-section" style="padding-top: 150px;">
+    <section class="hero-section" style="padding-top: 150px; position: relative; overflow: hidden; background: url('https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80') center/cover no-repeat;">
+        <div class="hero-overlay" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, rgba(26, 115, 232, 0.85) 0%, rgba(13, 71, 161, 0.85) 100%);"></div>
+        <div class="container position-relative" style="z-index: 1;">
+            <div class="row align-items-center">
+                <div class="col-lg-6 text-start">
+                    <h1 class="display-4 fw-bold mb-4">
+                        <i class="bi bi-bank2 me-3"></i>School Financial Management System
+                    </h1>
+                    <p class="lead mb-4">Streamline your school's financial operations with our comprehensive fee management solution. Track payments, manage invoices, and generate reports effortlessly.</p>
+                    <div class="d-flex gap-3 flex-wrap">
+                        <a href="#features" class="btn btn-light btn-lg px-4 shadow">
+                            <i class="bi bi-star-fill me-2"></i>Explore Features
+                        </a>
+                        <a href="#about" class="btn btn-outline-light btn-lg px-4">
+                            <i class="bi bi-info-circle me-2"></i>Learn More
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0 text-center">
+                    <div class="hero-image" style="background: rgba(255, 255, 255, 0.1); padding: 30px; border-radius: 20px; backdrop-filter: blur(10px);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="300" viewBox="0 0 500 300">
+                            <!-- Calculator/Finance Illustration -->
+                            <rect x="100" y="40" width="300" height="220" rx="15" fill="#fff" opacity="0.95"/>
+                            <rect x="100" y="40" width="300" height="60" rx="15" fill="#1a73e8"/>
+                            <text x="250" y="75" text-anchor="middle" fill="#fff" font-size="24" font-weight="bold">Financial Portal</text>
+                            
+                            <!-- Display screen -->
+                            <rect x="120" y="120" width="260" height="40" rx="5" fill="#e3f2fd" stroke="#1a73e8" stroke-width="2"/>
+                            <text x="250" y="145" text-anchor="middle" fill="#1a73e8" font-size="20" font-weight="bold">KES 125,000</text>
+                            
+                            <!-- Buttons -->
+                            <circle cx="150" cy="190" r="15" fill="#28a745"/>
+                            <text x="150" y="195" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">✓</text>
+                            
+                            <circle cx="200" cy="190" r="15" fill="#ffc107"/>
+                            <text x="200" y="196" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">$</text>
+                            
+                            <circle cx="250" cy="190" r="15" fill="#17a2b8"/>
+                            <text x="250" y="196" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">📊</text>
+                            
+                            <circle cx="300" cy="190" r="15" fill="#dc3545"/>
+                            <text x="300" y="196" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">📄</text>
+                            
+                            <circle cx="350" cy="190" r="15" fill="#6f42c1"/>
+                            <text x="350" y="196" text-anchor="middle" fill="#fff" font-size="16" font-weight="bold">👤</text>
+                            
+                            <!-- Bottom section -->
+                            <rect x="120" y="220" width="80" height="25" rx="5" fill="#1a73e8" opacity="0.8"/>
+                            <text x="160" y="238" text-anchor="middle" fill="#fff" font-size="12">Students</text>
+                            
+                            <rect x="210" y="220" width="80" height="25" rx="5" fill="#28a745" opacity="0.8"/>
+                            <text x="250" y="238" text-anchor="middle" fill="#fff" font-size="12">Payments</text>
+                            
+                            <rect x="300" y="220" width="80" height="25" rx="5" fill="#ffc107" opacity="0.8"/>
+                            <text x="340" y="238" text-anchor="middle" fill="#fff" font-size="12">Reports</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Decorative elements -->
+        <div style="position: absolute; bottom: -50px; right: -50px; width: 200px; height: 200px; background: rgba(255,255,255,0.1); border-radius: 50%; opacity: 0.5;"></div>
+        <div style="position: absolute; top: 100px; left: -50px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%; opacity: 0.5;"></div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" style="padding: 80px 0; background: #f8f9fa;">
         <div class="container">
-            <h1><i class="bi bi-graph-up-arrow me-3"></i>Welcome to FinancSystem</h1>
-            <p class="lead">Your trusted partner for financial management solutions</p>
-            <a href="#about" class="btn btn-light btn-lg mt-3 px-4">
-                Learn More <i class="bi bi-arrow-down-circle ms-2"></i>
-            </a>
+            <div class="text-center mb-5">
+                <h2 class="section-title">Powerful Features</h2>
+                <p class="text-muted lead">Everything you need to manage school finances efficiently</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="card p-4 h-100 text-center border-0 shadow-sm" style="transition: all 0.3s;">
+                        <div class="card-body">
+                            <div class="mb-3" style="width: 70px; height: 70px; margin: 0 auto; background: linear-gradient(135deg, #1a73e8, #0d5ab8); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-people-fill text-white" style="font-size: 2rem;"></i>
+                            </div>
+                            <h5 class="fw-bold mt-3">Student Management</h5>
+                            <p class="text-muted small">Organize and track student records with comprehensive profiles and fee details</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card p-4 h-100 text-center border-0 shadow-sm" style="transition: all 0.3s;">
+                        <div class="card-body">
+                            <div class="mb-3" style="width: 70px; height: 70px; margin: 0 auto; background: linear-gradient(135deg, #28a745, #20873a); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-cash-stack text-white" style="font-size: 2rem;"></i>
+                            </div>
+                            <h5 class="fw-bold mt-3">Payment Processing</h5>
+                            <p class="text-muted small">Accept M-Pesa, bank transfers, and cash payments with instant verification</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card p-4 h-100 text-center border-0 shadow-sm" style="transition: all 0.3s;">
+                        <div class="card-body">
+                            <div class="mb-3" style="width: 70px; height: 70px; margin: 0 auto; background: linear-gradient(135deg, #ffc107, #e0a800); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-file-earmark-text-fill text-white" style="font-size: 2rem;"></i>
+                            </div>
+                            <h5 class="fw-bold mt-3">Invoice Generation</h5>
+                            <p class="text-muted small">Create and manage invoices automatically with customizable templates</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="card p-4 h-100 text-center border-0 shadow-sm" style="transition: all 0.3s;">
+                        <div class="card-body">
+                            <div class="mb-3" style="width: 70px; height: 70px; margin: 0 auto; background: linear-gradient(135deg, #dc3545, #c82333); border-radius: 15px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-graph-up-arrow text-white" style="font-size: 2rem;"></i>
+                            </div>
+                            <h5 class="fw-bold mt-3">Analytics & Reports</h5>
+                            <p class="text-muted small">Gain insights with detailed financial reports and visualizations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
     <!-- About Section -->
-    <section id="about">
-        <div class="container text-center">
-            <h2 class="section-title">About Us</h2>
-            <div class="row mt-5">
-                <div class="col-md-4 mb-4">
-                    <div class="card p-4 h-100">
-                        <div class="card-body">
-                            <i class="bi bi-shield-check text-primary" style="font-size: 3rem;"></i>
-                            <h4 class="mt-3">Secure</h4>
-                            <p class="text-muted">Your data is protected with enterprise-grade security measures.</p>
+    <section id="about" style="padding: 80px 0; background: #fff;">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6 mb-4 mb-lg-0">
+                    <h2 class="section-title text-start">About Our System</h2>
+                    <p class="lead text-muted mb-4">A comprehensive solution designed specifically for educational institutions</p>
+                    <div class="mb-4">
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="me-3" style="width: 40px; height: 40px; background: #e3f2fd; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-shield-check text-primary" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Bank-Level Security</h5>
+                                <p class="text-muted mb-0">Your financial data is protected with enterprise-grade encryption and security protocols</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start mb-3">
+                            <div class="me-3" style="width: 40px; height: 40px; background: #e8f5e9; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-lightning-charge text-success" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">Lightning Fast</h5>
+                                <p class="text-muted mb-0">Process payments and generate reports in seconds with our optimized system</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-start">
+                            <div class="me-3" style="width: 40px; height: 40px; background: #fff3e0; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                <i class="bi bi-headset text-warning" style="font-size: 1.5rem;"></i>
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-1">24/7 Support</h5>
+                                <p class="text-muted mb-0">Our dedicated support team is always ready to assist you with any questions</p>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4 mb-4">
-                    <div class="card p-4 h-100">
-                        <div class="card-body">
-                            <i class="bi bi-lightning-charge text-primary" style="font-size: 3rem;"></i>
-                            <h4 class="mt-3">Fast</h4>
-                            <p class="text-muted">Quick and efficient financial operations at your fingertips.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4 mb-4">
-                    <div class="card p-4 h-100">
-                        <div class="card-body">
-                            <i class="bi bi-people text-primary" style="font-size: 3rem;"></i>
-                            <h4 class="mt-3">Reliable</h4>
-                            <p class="text-muted">Trusted by thousands of users worldwide for their financial needs.</p>
-                        </div>
+                <div class="col-lg-6">
+                    <div class="position-relative">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="400" viewBox="0 0 500 400">
+                            <!-- Dashboard Illustration -->
+                            <rect x="50" y="50" width="400" height="300" rx="10" fill="#f8f9fa" stroke="#dee2e6" stroke-width="2"/>
+                            
+                            <!-- Header -->
+                            <rect x="50" y="50" width="400" height="50" rx="10" fill="#1a73e8"/>
+                            <circle cx="420" cy="75" r="8" fill="#fff" opacity="0.8"/>
+                            <circle cx="400" cy="75" r="8" fill="#fff" opacity="0.8"/>
+                            <circle cx="380" cy="75" r="8" fill="#fff" opacity="0.8"/>
+                            
+                            <!-- Stats Cards -->
+                            <rect x="70" y="120" width="100" height="70" rx="8" fill="#e3f2fd" stroke="#1a73e8" stroke-width="2"/>
+                            <text x="120" y="150" text-anchor="middle" fill="#1a73e8" font-size="24" font-weight="bold">450</text>
+                            <text x="120" y="175" text-anchor="middle" fill="#666" font-size="12">Students</text>
+                            
+                            <rect x="190" y="120" width="100" height="70" rx="8" fill="#e8f5e9" stroke="#28a745" stroke-width="2"/>
+                            <text x="240" y="150" text-anchor="middle" fill="#28a745" font-size="24" font-weight="bold">95%</text>
+                            <text x="240" y="175" text-anchor="middle" fill="#666" font-size="12">Collected</text>
+                            
+                            <rect x="310" y="120" width="120" height="70" rx="8" fill="#fff3e0" stroke="#ffc107" stroke-width="2"/>
+                            <text x="370" y="150" text-anchor="middle" fill="#ffc107" font-size="20" font-weight="bold">12.5M</text>
+                            <text x="370" y="175" text-anchor="middle" fill="#666" font-size="12">Total (KES)</text>
+                            
+                            <!-- Chart Area -->
+                            <rect x="70" y="210" width="360" height="120" rx="8" fill="#fff" stroke="#dee2e6" stroke-width="1"/>
+                            
+                            <!-- Bar Chart -->
+                            <rect x="90" y="270" width="30" height="40" fill="#1a73e8" opacity="0.8"/>
+                            <rect x="130" y="250" width="30" height="60" fill="#28a745" opacity="0.8"/>
+                            <rect x="170" y="260" width="30" height="50" fill="#ffc107" opacity="0.8"/>
+                            <rect x="210" y="240" width="30" height="70" fill="#dc3545" opacity="0.8"/>
+                            <rect x="250" y="255" width="30" height="55" fill="#17a2b8" opacity="0.8"/>
+                            <rect x="290" y="245" width="30" height="65" fill="#6f42c1" opacity="0.8"/>
+                            <rect x="330" y="265" width="30" height="45" fill="#fd7e14" opacity="0.8"/>
+                            <rect x="370" y="235" width="30" height="75" fill="#20c997" opacity="0.8"/>
+                        </svg>
                     </div>
                 </div>
             </div>

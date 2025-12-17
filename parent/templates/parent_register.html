@@ -3,15 +3,17 @@
 {% block title %} Parent Registration {% endblock %}
 
 {% block content %}
-<div class="auth-page" style="min-height: 100vh; display: flex; align-items: center; background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); padding-top: 100px; padding-bottom: 50px;">
+<div class="auth-page" style="min-height: 100vh; display: flex; align-items: center; background: #f8f9fa; padding-top: 100px; padding-bottom: 50px;">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-md-6">
                 <div class="auth-card bg-white">
                     <div class="text-center mb-4">
-                        <i class="bi bi-people-fill text-danger" style="font-size: 4rem;"></i>
+                        <div style="width: 80px; height: 80px; margin: 0 auto; background: linear-gradient(135deg, #28a745, #20873a); border-radius: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 20px rgba(40, 167, 69, 0.3);">
+                            <i class="bi bi-people-fill text-white" style="font-size: 2.5rem;"></i>
+                        </div>
                     </div>
-                    <h2>Parent Registration</h2>
+                    <h2 style="color: #28a745;">Parent Registration</h2>
                     <p class="text-muted text-center mb-4">Create your parent account to view your child's fee details</p>
 
                     <!-- Messages -->
@@ -96,17 +98,17 @@
                         <div class="form-check mb-4">
                             <input class="form-check-input" type="checkbox" id="terms" required>
                             <label class="form-check-label" for="terms">
-                                I agree to the <a href="#" class="text-danger text-decoration-none">Terms & Conditions</a>
+                                I agree to the <a href="#" class="text-decoration-none" style="color: #28a745;">Terms & Conditions</a>
                             </label>
                         </div>
 
-                        <button type="submit" class="btn btn-primary w-100 py-2" style="background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); border: none;">
+                        <button type="submit" class="btn w-100 py-3" style="background: linear-gradient(135deg, #28a745, #20873a); border: none; border-radius: 10px; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);">
                             <i class="bi bi-person-plus me-2"></i>Register
                         </button>
                     </form>
                     <hr class="my-4">
                     <p class="text-center text-muted mb-0">
-                        Already have an account? <a href="{% url 'parent_login' %}" class="text-danger fw-semibold text-decoration-none">Login here</a>
+                        Already have an account? <a href="{% url 'parent_login' %}" class="fw-semibold text-decoration-none" style="color: #28a745;">Login here</a>
                     </p>
                 </div>
             </div>

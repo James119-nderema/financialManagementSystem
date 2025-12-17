@@ -3,62 +3,58 @@
 {% block title %} Payment History {% endblock %}
 
 {% block content %}
-<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+<div style="min-height: 100vh; background-color: #f8f9fa; padding: 30px;">
     <div class="container-fluid">
         <!-- Header -->
         <div class="row mb-4">
             <div class="col-12">
-                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);">
-                    <div class="card-body p-4 text-white">
-                        <h2 class="mb-1"><i class="bi bi-clock-history me-2"></i>Payment History</h2>
-                        <p class="mb-0 opacity-75">View all payment records for {{ student.full_name }}</p>
-                    </div>
-                </div>
+                <h2 class="fw-bold text-dark mb-1"><i class="bi bi-clock-history me-2" style="color: #28a745;"></i>Payment History</h2>
+                <p class="text-muted">View all payment records for <strong>{{ student.full_name }}</strong></p>
             </div>
         </div>
 
         <!-- Financial Summary Cards -->
-        <div class="row mb-4">
-            <div class="col-md-4 mb-4">
-                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #28a745;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-info bg-opacity-10 p-3 me-3">
-                                <i class="bi bi-wallet2 text-info" style="font-size: 1.5rem;"></i>
+                            <div class="rounded-3 p-3 me-3" style="background-color: #d4edda;">
+                                <i class="bi bi-wallet2" style="font-size: 1.8rem; color: #28a745;"></i>
                             </div>
                             <div>
-                                <p class="text-muted mb-0 small">Total Fees</p>
-                                <h4 class="mb-0 text-info">KES {{ total_fees|floatformat:2 }}</h4>
+                                <p class="text-muted mb-1 small fw-semibold">TOTAL FEES</p>
+                                <h4 class="mb-0 fw-bold" style="color: #28a745;">KES {{ total_fees|floatformat:2 }}</h4>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4 mb-4">
-                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #28a745;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
-                                <i class="bi bi-cash-stack text-success" style="font-size: 1.5rem;"></i>
+                            <div class="rounded-3 p-3 me-3" style="background-color: #d4edda;">
+                                <i class="bi bi-cash-stack" style="font-size: 1.8rem; color: #28a745;"></i>
                             </div>
                             <div>
-                                <p class="text-muted mb-0 small">Total Paid</p>
-                                <h4 class="mb-0 text-success">KES {{ fees_paid|floatformat:2 }}</h4>
+                                <p class="text-muted mb-1 small fw-semibold">TOTAL PAID</p>
+                                <h4 class="mb-0 fw-bold" style="color: #28a745;">KES {{ fees_paid|floatformat:2 }}</h4>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-4 mb-4">
-                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #dc3545;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3">
-                                <i class="bi bi-exclamation-circle text-danger" style="font-size: 1.5rem;"></i>
+                            <div class="rounded-3 p-3 me-3" style="background-color: #f8d7da;">
+                                <i class="bi bi-exclamation-circle" style="font-size: 1.8rem; color: #dc3545;"></i>
                             </div>
                             <div>
-                                <p class="text-muted mb-0 small">Balance Due</p>
-                                <h4 class="mb-0 text-danger">KES {{ balance|floatformat:2 }}</h4>
+                                <p class="text-muted mb-1 small fw-semibold">BALANCE DUE</p>
+                                <h4 class="mb-0 fw-bold" style="color: #dc3545;">KES {{ balance|floatformat:2 }}</h4>
                             </div>
                         </div>
                     </div>
@@ -69,9 +65,9 @@
         <!-- Payment History Section -->
         <div class="row">
             <div class="col-12">
-                <div class="card border-0 shadow" style="border-radius: 15px;">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
                     <div class="card-header bg-white border-0 p-4">
-                        <h5 class="mb-0"><i class="bi bi-receipt me-2 text-primary"></i>All Payments ({{ payments|length }})</h5>
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-receipt me-2" style="color: #28a745;"></i>All Payments ({{ payments|length }})</h5>
                     </div>
                     <div class="card-body p-0">
                         {% if payments %}
@@ -126,9 +122,9 @@
     </div>
 </div>
 
-<footer style="background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); color: #fff; padding: 20px 0; text-align: center; margin-top: 50px;">
+<footer style="background: #ffffff; border-top: 2px solid #e9ecef; padding: 25px 0; text-align: center; margin-top: 50px;">
     <div class="container">
-        <p class="mb-0">&copy; 2025 FinancSystem. All rights reserved.</p>
+        <p class="mb-0 text-muted">&copy; 2025 FinancSystem. All rights reserved.</p>
     </div>
 </footer>
 {% endblock %}

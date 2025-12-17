@@ -81,8 +81,8 @@ def accountant_dashboard(request):
         total=Sum(F('items__quantity') * F('items__unit_price'))
     )['total'] or 0
     
-    # Calculate outstanding balance
-    total_outstanding = total_invoiced - total_collected
+    # Calculate outstanding balance from all students
+    total_outstanding = sum(student.balance for student in students)
     
     recent_payments = Payment.objects.all().order_by('-created_at')[:5]
 
@@ -99,14 +99,12 @@ def accountant_dashboard(request):
 
 @login_required(login_url='accountant_login')
 def student_upload(request):
-    students = Student.objects.all().order_by('-created_at')
-
     if request.method == 'POST':
         uploaded_file = request.FILES.get('csv_file')
 
         if not uploaded_file:
             messages.error(request, 'Please select a file to upload.')
-            return render(request, 'students_upload.html', {'students': students})
+            return redirect('student_list')
 
         file_name = uploaded_file.name.lower()
 
@@ -203,15 +201,222 @@ def student_upload(request):
         except Exception as e:
             messages.error(request, f'Error processing file: {str(e)}')
 
-        return redirect('student_upload')
+        return redirect('student_list')
 
-    return render(request, 'students_upload.html', {'students': students})
+    # If GET request, redirect to student_list
+    return redirect('student_list')
 
 
 @login_required(login_url='accountant_login')
 def student_list(request):
     students = Student.objects.all().order_by('admission_number')
     return render(request, 'student_list.html', {'students': students})
+
+
+@login_required(login_url='accountant_login')
+def student_create(request):
+    if request.method == 'POST':
+        try:
+            admission_number = request.POST.get('admission_number')
+            first_name = request.POST.get('first_name')
+            last_name = request.POST.get('last_name')
+            class_name = request.POST.get('class_name')
+            stream = request.POST.get('stream', '')
+            gender = request.POST.get('gender', '')
+            parent_phone = request.POST.get('parent_phone', '')
+            parent_email = request.POST.get('parent_email', '')
+            # Note: total_fees is now calculated from invoices, not stored directly
+            
+            # Check if admission number already exists
+            if Student.objects.filter(admission_number=admission_number).exists():
+                messages.error(request, f'Student with admission number {admission_number} already exists.')
+                return redirect('student_list')
+            
+            # Create student
+            student = Student.objects.create(
+                admission_number=admission_number,
+                first_name=first_name,
+                last_name=last_name,
+                class_name=class_name,
+                stream=stream,
+                gender=gender,
+                parent_phone=parent_phone,
+                parent_email=parent_email
+            )
+            
+            messages.success(request, f'Student {first_name} {last_name} added successfully!')
+            return redirect('student_list')
+            
+        except Exception as e:
+            messages.error(request, f'Error adding student: {str(e)}')
+            return redirect('student_list')
+    
+    return redirect('student_list')
+
+
+@login_required(login_url='accountant_login')
+def student_update(request, student_id):
+    if request.method == 'POST':
+        try:
+            student = get_object_or_404(Student, id=student_id)
+            
+            # Get updated data
+            admission_number = request.POST.get('admission_number')
+            first_name = request.POST.get('first_name')
+            last_name = request.POST.get('last_name')
+            class_name = request.POST.get('class_name')
+            stream = request.POST.get('stream', '')
+            gender = request.POST.get('gender', '')
+            parent_phone = request.POST.get('parent_phone', '')
+            parent_email = request.POST.get('parent_email', '')
+            # Note: total_fees is calculated from invoices, not stored directly
+            
+            # Check if admission number is being changed and if it already exists
+            if admission_number != student.admission_number:
+                if Student.objects.filter(admission_number=admission_number).exists():
+                    messages.error(request, f'Admission number {admission_number} already exists.')
+                    return redirect('student_list')
+            
+            # Update student
+            student.admission_number = admission_number
+            student.first_name = first_name
+            student.last_name = last_name
+            student.class_name = class_name
+            student.stream = stream
+            student.gender = gender
+            student.parent_phone = parent_phone
+            student.parent_email = parent_email
+            
+            student.save()
+            
+            messages.success(request, f'Student {first_name} {last_name} updated successfully!')
+            return redirect('student_list')
+            
+        except Exception as e:
+            messages.error(request, f'Error updating student: {str(e)}')
+            return redirect('student_list')
+    
+    return redirect('student_list')
+
+
+@login_required(login_url='accountant_login')
+def student_delete(request, student_id):
+    if request.method == 'POST':
+        try:
+            student = get_object_or_404(Student, id=student_id)
+            student_name = f'{student.first_name} {student.last_name}'
+            student.delete()
+            
+            messages.success(request, f'Student {student_name} deleted successfully!')
+            return redirect('student_list')
+            
+        except Exception as e:
+            messages.error(request, f'Error deleting student: {str(e)}')
+            return redirect('student_list')
+    
+    return redirect('student_list')
+
+
+@login_required(login_url='accountant_login')
+def reports(request):
+    from django.db.models import Sum, Count, Q
+    
+    # Get all students and payments
+    students = Student.objects.all()
+    payments = Payment.objects.all()
+    
+    # Basic statistics
+    total_students = students.count()
+    total_payments = payments.count()
+    
+    # Financial summary - calculate from properties since these are not DB fields
+    total_collected = float(payments.aggregate(Sum('amount'))['amount__sum'] or 0)
+    
+    # Calculate total expected and outstanding by iterating through students
+    total_expected = float(sum(student.total_fees for student in students))
+    total_outstanding = float(sum(student.balance for student in students))
+    
+    # Collection rate
+    collection_rate = (total_collected / total_expected * 100) if total_expected > 0 else 0
+    
+    # Calculate collection rate for circular progress (SVG circle)
+    # Circle circumference = 2 * π * radius = 2 * 3.14159 * 80 = 502.65
+    circumference = 502.65
+    collection_rate_dash = f"{circumference * collection_rate / 100} {circumference}"
+    
+    # Payment methods breakdown
+    payment_methods = payments.values('payment_method').annotate(
+        count=Count('id'),
+        total=Sum('amount')
+    ).order_by('-total')
+    
+    # Calculate percentages for payment methods
+    for method in payment_methods:
+        method['total'] = float(method['total'] or 0)
+        method['percentage'] = (method['total'] / total_collected * 100) if total_collected > 0 else 0
+    
+    # Class-wise analysis - group students by class and calculate totals
+    from collections import defaultdict
+    class_data = defaultdict(lambda: {
+        'student_count': 0,
+        'total_fees': 0,
+        'fees_paid': 0,
+        'balance': 0
+    })
+    
+    for student in students:
+        class_name = student.class_name
+        class_data[class_name]['student_count'] += 1
+        class_data[class_name]['total_fees'] += float(student.total_fees)
+        class_data[class_name]['fees_paid'] += float(student.fees_paid)
+        class_data[class_name]['balance'] += float(student.balance)
+    
+    # Convert to list and calculate collection rate per class
+    class_analysis = []
+    for class_name, data in sorted(class_data.items()):
+        if data['total_fees'] > 0:
+            data['collection_rate'] = (data['fees_paid'] / data['total_fees'] * 100)
+        else:
+            data['collection_rate'] = 0
+        data['class_name'] = class_name
+        class_analysis.append(data)
+    
+    # Recent payments
+    recent_payments = payments.select_related('student').order_by('-created_at')[:10]
+    
+    context = {
+        'total_students': total_students,
+        'total_payments': total_payments,
+        'total_collected': total_collected,
+        'total_expected': total_expected,
+        'total_outstanding': total_outstanding,
+        'collection_rate': collection_rate,
+        'collection_rate_dash': collection_rate_dash,
+        'payment_methods': payment_methods,
+        'class_analysis': class_analysis,
+        'recent_payments': recent_payments,
+    }
+    
+    return render(request, 'reports.html', context)
+
+
+@login_required(login_url='accountant_login')
+def payment_list(request):
+    payments = Payment.objects.all().order_by('-created_at').select_related('student', 'recorded_by')
+    
+    # Calculate summary statistics
+    from django.db.models import Sum, Count
+    total_payments = payments.aggregate(
+        total_amount=Sum('amount'),
+        total_count=Count('id')
+    )
+    
+    context = {
+        'payments': payments,
+        'total_amount': total_payments['total_amount'] or 0,
+        'total_count': total_payments['total_count'] or 0,
+    }
+    return render(request, 'payment_list.html', context)
 
 
 def accountant_logout(request):

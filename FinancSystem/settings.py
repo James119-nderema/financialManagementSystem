@@ -11,6 +11,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 from pathlib import Path
+import os
+from decouple import config
+from urllib.parse import urlparse, parse_qsl
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -37,6 +40,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_daraja',
     'accountant',
     'parent',
 ]
@@ -74,13 +78,16 @@ WSGI_APPLICATION = 'FinancSystem.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
+
+    # Fallback to SQLite for local development
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
+    
 }
-
+ 
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -132,4 +139,35 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR: 'danger',
 }
+
+# M-Pesa Daraja Configuration
+from decouple import config
+
+# The Mpesa environment to use (sandbox or production)
+MPESA_ENVIRONMENT = config('MPESA_ENVIRONMENT', default='sandbox')
+
+# Credentials for the daraja app
+MPESA_CONSUMER_KEY = config('MPESA_CONSUMER_KEY', default='')
+MPESA_CONSUMER_SECRET = config('MPESA_CONSUMER_SECRET', default='')
+
+# Shortcode to use for transactions
+MPESA_SHORTCODE = config('MPESA_SHORTCODE', default='174379')
+
+# Shortcode for Lipa Na Mpesa Online (STK Push)
+MPESA_EXPRESS_SHORTCODE = config('MPESA_EXPRESS_SHORTCODE', default='174379')
+
+# Type of shortcode (Paybill or Till_Number)
+MPESA_SHORTCODE_TYPE = 'paybill'
+
+# Lipa Na Mpesa Online passkey
+MPESA_PASSKEY = config('MPESA_PASSKEY', default='bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919')
+
+# Username for initiator (used in B2C, B2B, AccountBalance, and Reversal Transactions)
+MPESA_INITIATOR_USERNAME = config('MPESA_INITIATOR_USERNAME', default='testapi')
+
+# Security credential (used in B2C, B2B, AccountBalance and Reversal Transactions)
+MPESA_INITIATOR_SECURITY_CREDENTIAL = os.getenv('MPESA_INITIATOR_SECURITY_CREDENTIAL', '')
+
+# Callback URL for M-Pesa notifications
+MPESA_CALLBACK_URL = config('MPESA_CALLBACK_URL', default='https://mydomain.com/mpesa/callback')
 

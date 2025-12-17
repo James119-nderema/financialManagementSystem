@@ -5,6 +5,12 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import Parent
 from accountant.models import Student, Payment, Invoice
+from django_daraja.mpesa.core import MpesaClient
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.conf import settings
+import json
+from decimal import Decimal, InvalidOperation
 
 
 def parent_login(request):
@@ -134,6 +140,159 @@ def make_payment(request):
         parent = Parent.objects.get(user=request.user)
         student = parent.student
         
+        if request.method == 'POST':
+            payment_method = request.POST.get('payment_method')
+            amount = request.POST.get('amount')
+            description = request.POST.get('description', 'School Fees Payment')
+            
+            try:
+                amount = Decimal(amount)
+                if amount <= 0:
+                    messages.error(request, 'Amount must be greater than zero.')
+                    return redirect('make_payment')
+                
+                # Handle M-Pesa payment
+                if payment_method == 'mpesa':
+                    phone_number = request.POST.get('phone_number')
+                    
+                    # Format phone number
+                    if phone_number.startswith('0'):
+                        phone_number = '254' + phone_number[1:]
+                    elif phone_number.startswith('7') or phone_number.startswith('1'):
+                        phone_number = '254' + phone_number
+                    
+                    # Initialize M-Pesa client
+                    try:
+                        cl = MpesaClient()
+                        
+                        # Account reference (student admission number) - max 12 characters
+                        account_reference = str(student.admission_number)[:12]
+                        transaction_desc = description[:13] if description else 'School Fees'  # Max 13 characters
+                        
+                        # Debug: Print request parameters
+                        print(f"Phone: {phone_number}")
+                        print(f"Amount: {int(amount)}")
+                        print(f"Account Ref: {account_reference}")
+                        print(f"Transaction Desc: {transaction_desc}")
+                        print(f"Callback URL: {settings.MPESA_CALLBACK_URL}")
+                        
+                        # Initiate STK Push
+                        # Use configured callback URL for production, or placeholder for local testing
+                        callback_url = settings.MPESA_CALLBACK_URL
+                        
+                        response = cl.stk_push(
+                            phone_number=phone_number,
+                            amount=int(amount),
+                            account_reference=account_reference,
+                            transaction_desc=transaction_desc,
+                            callback_url=callback_url
+                        )
+                        
+                        # Try to parse response
+                        print(f"M-Pesa Response Type: {type(response)}")
+                        print(f"M-Pesa Response: {response}")
+                        
+                        # Check if response is a requests Response object
+                        if hasattr(response, 'status_code'):
+                            print(f"Status Code: {response.status_code}")
+                            try:
+                                response_data = response.json()
+                                print(f"Response JSON: {response_data}")
+                                
+                                if response.status_code == 200 and response_data.get('ResponseCode') == '0':
+                                    # Create payment record immediately (pending confirmation)
+                                    mpesa_receipt = response_data.get('CheckoutRequestID', 'Pending')
+                                    
+                                    Payment.objects.create(
+                                        student=student,
+                                        amount=amount,
+                                        payment_method='M-Pesa',
+                                        reference_number=mpesa_receipt,
+                                        description=description,
+                                        recorded_by=request.user
+                                    )
+                                    
+                                    messages.success(request, 
+                                        f'Payment request sent! Please check your phone and enter your M-Pesa PIN to complete the payment of KES {amount}.')
+                                    # Store checkout request ID in session for tracking
+                                    request.session['checkout_request_id'] = response_data.get('CheckoutRequestID')
+                                    request.session['payment_amount'] = str(amount)
+                                    request.session['payment_phone'] = phone_number
+                                    return redirect('payment_history')
+                                else:
+                                    error_msg = response_data.get('errorMessage', 
+                                               response_data.get('ResponseDescription', 
+                                               response_data.get('CustomerMessage', 'Failed to initiate payment')))
+                                    messages.error(request, f'Payment failed: {error_msg}')
+                            except Exception as json_error:
+                                print(f"JSON Parse Error: {json_error}")
+                                print(f"Response Text: {response.text}")
+                                messages.error(request, f'Payment failed: {response.text[:200]}')
+                        elif hasattr(response, 'response_code'):
+                            # Handle django-daraja response object
+                            if response.response_code == '0':
+                                # Create payment record immediately (pending confirmation)
+                                mpesa_receipt = response.checkout_request_id if hasattr(response, 'checkout_request_id') else 'Pending'
+                                
+                                Payment.objects.create(
+                                    student=student,
+                                    amount=amount,
+                                    payment_method='M-Pesa',
+                                    reference_number=mpesa_receipt,
+                                    description=description,
+                                    recorded_by=request.user
+                                )
+                                
+                                messages.success(request, 
+                                    f'Payment request sent! Please check your phone and enter your M-Pesa PIN to complete the payment of KES {amount}.')
+                                request.session['checkout_request_id'] = response.checkout_request_id
+                                request.session['payment_amount'] = str(amount)
+                                request.session['payment_phone'] = phone_number
+                                return redirect('payment_history')
+                            else:
+                                error_msg = response.response_description if hasattr(response, 'response_description') else 'Payment failed'
+                                messages.error(request, f'Payment failed: {error_msg}')
+                        else:
+                            messages.error(request, f'Unexpected response format: {str(response)}')
+                            
+                    except Exception as mpesa_error:
+                        messages.error(request, f'M-Pesa Error: {str(mpesa_error)}')
+                        print(f"M-Pesa Exception: {str(mpesa_error)}")  # Debug logging
+                        import traceback
+                        traceback.print_exc()  # Print full traceback for debugging
+                
+                # Handle Bank Transfer
+                elif payment_method == 'bank':
+                    bank_reference = request.POST.get('bank_reference', '')
+                    
+                    # Create pending payment record
+                    Payment.objects.create(
+                        student=student,
+                        amount=amount,
+                        payment_method='Bank Transfer',
+                        reference_number=bank_reference,
+                        description=description,
+                        recorded_by=request.user
+                    )
+                    
+                    messages.success(request, 
+                        f'Bank payment of KES {amount} recorded. Please allow 2-3 business days for verification.')
+                    return redirect('payment_history')
+                
+                # Handle Cash
+                elif payment_method == 'cash':
+                    messages.info(request, 
+                        'Please visit the school finance office to complete your cash payment.')
+                    return redirect('parent_dashboard')
+                    
+            except (ValueError, InvalidOperation):
+                messages.error(request, 'Invalid amount entered.')
+                return redirect('make_payment')
+            except Exception as e:
+                messages.error(request, f'An error occurred: {str(e)}')
+                return redirect('make_payment')
+        
+        # GET request - show payment form
         # Calculate financial summary
         total_fees = student.total_fees
         fees_paid = student.fees_paid
@@ -156,6 +315,58 @@ def make_payment(request):
     except Parent.DoesNotExist:
         messages.error(request, 'Parent profile not found.')
         return redirect('parent_login')
+
+
+@csrf_exempt
+def mpesa_callback(request):
+    """Handle M-Pesa payment callback"""
+    if request.method == 'POST':
+        try:
+            # Parse the callback data
+            mpesa_body = json.loads(request.body.decode('utf-8'))
+            
+            # Extract callback data
+            result_code = mpesa_body['Body']['stkCallback']['ResultCode']
+            result_desc = mpesa_body['Body']['stkCallback']['ResultDesc']
+            checkout_request_id = mpesa_body['Body']['stkCallback']['CheckoutRequestID']
+            
+            if result_code == 0:
+                # Payment successful
+                callback_metadata = mpesa_body['Body']['stkCallback']['CallbackMetadata']['Item']
+                
+                # Extract payment details
+                amount = None
+                mpesa_receipt = None
+                phone_number = None
+                
+                for item in callback_metadata:
+                    if item['Name'] == 'Amount':
+                        amount = item['Value']
+                    elif item['Name'] == 'MpesaReceiptNumber':
+                        mpesa_receipt = item['Value']
+                    elif item['Name'] == 'PhoneNumber':
+                        phone_number = item['Value']
+                
+                # Find the student based on checkout request
+                # You might need to store checkout_request_id with student info
+                # For now, we'll log the successful payment
+                
+                print(f"Payment Success: Amount={amount}, Receipt={mpesa_receipt}, Phone={phone_number}")
+                
+                # TODO: Create Payment record here
+                # Payment.objects.create(...)
+                
+            else:
+                # Payment failed or cancelled
+                print(f"Payment Failed: {result_desc}")
+            
+            return JsonResponse({'ResultCode': 0, 'ResultDesc': 'Success'})
+            
+        except Exception as e:
+            print(f"Callback error: {str(e)}")
+            return JsonResponse({'ResultCode': 1, 'ResultDesc': str(e)})
+    
+    return JsonResponse({'ResultCode': 1, 'ResultDesc': 'Invalid request'})
 
 
 @login_required(login_url='parent_login')

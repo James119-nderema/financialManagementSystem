@@ -3,40 +3,56 @@
 {% block title %} All Students {% endblock %}
 
 {% block content %}
-<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+<div style="min-height: 100vh; background-color: #f8f9fa; padding: 30px;">
     <div class="container-fluid">
         <!-- Header -->
         <div class="row mb-4">
             <div class="col-12">
-                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);">
-                    <div class="card-body p-4 text-white">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <h2 class="mb-1"><i class="bi bi-people me-2"></i>All Students</h2>
-                                <p class="mb-0 opacity-75">Total: {{ students|length }} students</p>
-                            </div>
-                            <a href="{% url 'student_upload' %}" class="btn btn-light">
-                                <i class="bi bi-cloud-upload me-2"></i>Upload Students
-                            </a>
-                        </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="fw-bold text-dark mb-1"><i class="bi bi-people me-2 text-primary"></i>All Students</h2>
+                        <p class="text-muted">Total: <strong>{{ students|length }}</strong> students</p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addStudentModal" style="border-radius: 10px;">
+                            <i class="bi bi-person-plus me-2"></i>Add Student
+                        </button>
+                        <button class="btn btn-primary px-4 py-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#uploadModal" style="border-radius: 10px;">
+                            <i class="bi bi-cloud-upload me-2"></i>Upload Students
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Messages -->
+        {% if messages %}
+        <div class="row mb-4">
+            <div class="col-12">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 10px; border-left: 4px solid {% if message.tags == 'success' %}#28a745{% elif message.tags == 'error' %}#dc3545{% else %}#17a2b8{% endif %};">
+                    <i class="bi bi-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Search and Filter -->
         <div class="row mb-4">
             <div class="col-12">
-                <div class="card border-0 shadow" style="border-radius: 15px;">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
                     <div class="card-body p-3">
-                        <div class="row align-items-center">
-                            <div class="col-md-4 mb-2 mb-md-0">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-4">
                                 <div class="input-group">
-                                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search"></i></span>
-                                    <input type="text" class="form-control border-start-0" id="searchInput" placeholder="Search students...">
+                                    <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                    <input type="text" class="form-control" id="searchInput" placeholder="Search students...">
                                 </div>
                             </div>
-                            <div class="col-md-3 mb-2 mb-md-0">
+                            <div class="col-md-3">
                                 <select class="form-select" id="classFilter">
                                     <option value="">All Classes</option>
                                     <option value="Form 1">Form 1</option>
@@ -45,7 +61,7 @@
                                     <option value="Form 4">Form 4</option>
                                 </select>
                             </div>
-                            <div class="col-md-3 mb-2 mb-md-0">
+                            <div class="col-md-3">
                                 <select class="form-select" id="statusFilter">
                                     <option value="">All Status</option>
                                     <option value="cleared">Cleared</option>
@@ -66,34 +82,34 @@
         <!-- Students Table -->
         <div class="row">
             <div class="col-12">
-                <div class="card border-0 shadow" style="border-radius: 15px;">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
                     <div class="card-body p-0">
                         {% if students %}
                         <div class="table-responsive">
                             <table class="table table-hover mb-0" id="studentsTable">
-                                <thead class="bg-light">
+                                <thead style="background-color: #f8f9fa;">
                                     <tr>
-                                        <th class="border-0 px-4">#</th>
-                                        <th class="border-0">Adm No</th>
-                                        <th class="border-0">Student Name</th>
-                                        <th class="border-0">Class</th>
-                                        <th class="border-0">Gender</th>
-                                        <th class="border-0">Total Fees</th>
-                                        <th class="border-0">Paid</th>
-                                        <th class="border-0">Balance</th>
-                                        <th class="border-0">Actions</th>
+                                        <th class="border-0 px-4 py-3 small fw-semibold text-muted">#</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">ADM NO</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">STUDENT NAME</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">CLASS</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">GENDER</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">TOTAL FEES</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">PAID</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">BALANCE</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">ACTIONS</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {% for student in students %}
                                     <tr class="student-row" data-class="{{ student.class_name }}" data-balance="{{ student.balance }}">
-                                        <td class="px-4">{{ forloop.counter }}</td>
-                                        <td>
+                                        <td class="px-4 py-3">{{ forloop.counter }}</td>
+                                        <td class="py-3">
                                             <span class="badge bg-primary">{{ student.admission_number }}</span>
                                         </td>
-                                        <td>
+                                        <td class="py-3">
                                             <div class="d-flex align-items-center">
-                                                <div class="rounded-circle bg-{{ forloop.counter|divisibleby:2|yesno:'success,primary' }} text-white d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-size: 0.8rem;">
+                                                <div class="rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-size: 0.8rem; background: linear-gradient(135deg, #1a73e8 0%, #0d5ab8 100%); color: white;">
                                                     {{ student.first_name|slice:":1" }}{{ student.last_name|slice:":1" }}
                                                 </div>
                                                 <div>
@@ -104,28 +120,28 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td>{{ student.class_name }} {{ student.stream }}</td>
-                                        <td>{{ student.gender|default:"-" }}</td>
-                                        <td>KES {{ student.total_fees|floatformat:0 }}</td>
-                                        <td class="text-success">KES {{ student.fees_paid|floatformat:0 }}</td>
-                                        <td>
+                                        <td class="py-3">{{ student.class_name }} {{ student.stream }}</td>
+                                        <td class="py-3">{{ student.gender|default:"-" }}</td>
+                                        <td class="py-3">KES {{ student.total_fees|floatformat:0 }}</td>
+                                        <td class="py-3" style="color: #28a745;">KES {{ student.fees_paid|floatformat:0 }}</td>
+                                        <td class="py-3">
                                             {% if student.balance > 0 %}
                                             <span class="text-danger fw-bold">KES {{ student.balance|floatformat:0 }}</span>
                                             {% else %}
-                                            <span class="badge bg-success">Cleared</span>
+                                            <span class="badge" style="background-color: #28a745;">Cleared</span>
                                             {% endif %}
                                         </td>
-                                        <td>
+                                        <td class="py-3">
                                             <div class="btn-group btn-group-sm">
-                                                <a href="#" class="btn btn-outline-primary" title="View">
+                                                <button class="btn btn-outline-primary" title="View" onclick="viewStudent({{ student.id }}, '{{ student.first_name }} {{ student.last_name }}', '{{ student.admission_number }}', '{{ student.class_name }}', '{{ student.stream }}', '{{ student.gender }}', '{{ student.parent_phone }}', '{{ student.parent_email }}', '{{ student.total_fees }}', '{{ student.fees_paid }}', '{{ student.balance }}')">
                                                     <i class="bi bi-eye"></i>
-                                                </a>
-                                                <a href="#" class="btn btn-outline-success" title="Add Payment">
-                                                    <i class="bi bi-plus-lg"></i>
-                                                </a>
-                                                <a href="#" class="btn btn-outline-secondary" title="Edit">
+                                                </button>
+                                                <button class="btn btn-outline-secondary" title="Edit" onclick="editStudent({{ student.id }}, '{{ student.first_name }}', '{{ student.last_name }}', '{{ student.admission_number }}', '{{ student.class_name }}', '{{ student.stream }}', '{{ student.gender }}', '{{ student.parent_phone }}', '{{ student.parent_email }}')">
                                                     <i class="bi bi-pencil"></i>
-                                                </a>
+                                                </button>
+                                                <button class="btn btn-outline-danger" title="Delete" onclick="deleteStudent({{ student.id }}, '{{ student.first_name }} {{ student.last_name }}')">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -138,9 +154,9 @@
                             <i class="bi bi-people text-muted" style="font-size: 4rem;"></i>
                             <h5 class="mt-3 text-muted">No Students Found</h5>
                             <p class="text-muted">Upload a CSV or Excel file to add students</p>
-                            <a href="{% url 'student_upload' %}" class="btn btn-primary">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
                                 <i class="bi bi-cloud-upload me-2"></i>Upload Students
-                            </a>
+                            </button>
                         </div>
                         {% endif %}
                     </div>
@@ -150,9 +166,310 @@
     </div>
 </div>
 
-<footer style="background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%); color: #fff; padding: 20px 0; text-align: center;">
+<!-- Add Student Modal -->
+<div class="modal fade" id="addStudentModal" tabindex="-1" aria-labelledby="addStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 15px; border: none;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #28a745 0%, #20873a 100%); color: white; border-radius: 15px 15px 0 0;">
+                <h5 class="modal-title fw-bold" id="addStudentModalLabel">
+                    <i class="bi bi-person-plus me-2"></i>Add New Student
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post" action="{% url 'student_create' %}">
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="firstName" class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="firstName" name="first_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="lastName" class="form-label fw-semibold">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="lastName" name="last_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="admissionNumber" class="form-label fw-semibold">Admission Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="admissionNumber" name="admission_number" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="className" class="form-label fw-semibold">Class <span class="text-danger">*</span></label>
+                            <select class="form-select" id="className" name="class_name" required>
+                                <option value="">Select Class</option>
+                                <option value="Form 1">Form 1</option>
+                                <option value="Form 2">Form 2</option>
+                                <option value="Form 3">Form 3</option>
+                                <option value="Form 4">Form 4</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="stream" class="form-label fw-semibold">Stream</label>
+                            <input type="text" class="form-control" id="stream" name="stream" placeholder="e.g., A, B, C">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="gender" class="form-label fw-semibold">Gender</label>
+                            <select class="form-select" id="gender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="parentPhone" class="form-label fw-semibold">Parent Phone</label>
+                            <input type="text" class="form-control" id="parentPhone" name="parent_phone" placeholder="e.g., 0712345678">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="parentEmail" class="form-label fw-semibold">Parent Email</label>
+                            <input type="email" class="form-control" id="parentEmail" name="parent_email" placeholder="parent@example.com">
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-info mb-0" style="border-left: 4px solid #17a2b8;">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <small>Student fees will be managed through invoices. You can create invoices after adding the student.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </button>
+                        <button type="submit" class="btn btn-success px-4">
+                            <i class="bi bi-check-circle me-2"></i>Add Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Student Modal -->
+<div class="modal fade" id="viewStudentModal" tabindex="-1" aria-labelledby="viewStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 15px; border: none;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #1a73e8 0%, #0d5ab8 100%); color: white; border-radius: 15px 15px 0 0;">
+                <h5 class="modal-title fw-bold" id="viewStudentModalLabel">
+                    <i class="bi bi-person-badge me-2"></i>Student Details
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="card border-0 bg-light p-3">
+                            <h4 class="text-primary mb-0" id="viewStudentName">-</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Admission Number</label>
+                        <p class="fw-semibold mb-0" id="viewAdmNo">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Class</label>
+                        <p class="fw-semibold mb-0" id="viewClass">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Gender</label>
+                        <p class="fw-semibold mb-0" id="viewGender">-</p>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="text-muted small">Parent Phone</label>
+                        <p class="fw-semibold mb-0" id="viewPhone">-</p>
+                    </div>
+                    <div class="col-12">
+                        <label class="text-muted small">Parent Email</label>
+                        <p class="fw-semibold mb-0" id="viewEmail">-</p>
+                    </div>
+                    <div class="col-12"><hr></div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Total Fees</label>
+                        <p class="fw-bold text-primary mb-0" id="viewTotalFees">-</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Fees Paid</label>
+                        <p class="fw-bold text-success mb-0" id="viewFeesPaid">-</p>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="text-muted small">Balance</label>
+                        <p class="fw-bold text-danger mb-0" id="viewBalance">-</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div class="modal fade" id="editStudentModal" tabindex="-1" aria-labelledby="editStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 15px; border: none;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%); color: white; border-radius: 15px 15px 0 0;">
+                <h5 class="modal-title fw-bold" id="editStudentModalLabel">
+                    <i class="bi bi-pencil-square me-2"></i>Edit Student
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post" action="{% url 'student_update' 0 %}" id="editStudentForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="editStudentId" name="student_id">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="editFirstName" class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editFirstName" name="first_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editLastName" class="form-label fw-semibold">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editLastName" name="last_name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editAdmNo" class="form-label fw-semibold">Admission Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="editAdmNo" name="admission_number" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="editClass" class="form-label fw-semibold">Class <span class="text-danger">*</span></label>
+                            <select class="form-select" id="editClass" name="class_name" required>
+                                <option value="">Select Class</option>
+                                <option value="Form 1">Form 1</option>
+                                <option value="Form 2">Form 2</option>
+                                <option value="Form 3">Form 3</option>
+                                <option value="Form 4">Form 4</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="editStream" class="form-label fw-semibold">Stream</label>
+                            <input type="text" class="form-control" id="editStream" name="stream">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editGender" class="form-label fw-semibold">Gender</label>
+                            <select class="form-select" id="editGender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editPhone" class="form-label fw-semibold">Parent Phone</label>
+                            <input type="text" class="form-control" id="editPhone" name="parent_phone">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="editEmail" class="form-label fw-semibold">Parent Email</label>
+                            <input type="email" class="form-control" id="editEmail" name="parent_email">
+                        </div>
+                        <div class="col-12">
+                            <div class="alert alert-info mb-0" style="border-left: 4px solid #17a2b8;">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <small>Student fees are calculated from invoices. To update fees, manage invoices separately.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 justify-content-end mt-4">
+                        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </button>
+                        <button type="submit" class="btn btn-warning px-4">
+                            <i class="bi bi-check-circle me-2"></i>Update Student
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Student Modal -->
+<div class="modal fade" id="deleteStudentModal" tabindex="-1" aria-labelledby="deleteStudentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 15px; border: none;">
+            <div class="modal-header bg-danger text-white" style="border-radius: 15px 15px 0 0;">
+                <h5 class="modal-title fw-bold" id="deleteStudentModalLabel">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-3">Are you sure you want to delete this student?</p>
+                <div class="alert alert-warning">
+                    <strong id="deleteStudentName"></strong>
+                </div>
+                <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i>This action cannot be undone. All associated records will be removed.</p>
+            </div>
+            <div class="modal-footer">
+                <form method="post" id="deleteStudentForm">
+                    {% csrf_token %}
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Delete Student
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Modal -->
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 15px; border: none;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #1a73e8 0%, #0d5ab8 100%); color: white; border-radius: 15px 15px 0 0;">
+                <h5 class="modal-title fw-bold" id="uploadModalLabel">
+                    <i class="bi bi-cloud-upload me-2"></i>Upload Students
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form method="post" enctype="multipart/form-data" action="{% url 'student_upload' %}">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="csv_file" class="form-label fw-semibold">
+                            <i class="bi bi-file-earmark-arrow-up me-2 text-primary"></i>Select CSV or Excel File
+                        </label>
+                        <input type="file" class="form-control form-control-lg" id="csv_file" name="csv_file" accept=".csv,.xls,.xlsx" required>
+                        <small class="text-muted">Supported formats: .csv, .xls, .xlsx</small>
+                    </div>
+
+                    <div class="alert alert-info" style="border-left: 4px solid #17a2b8;">
+                        <h6 class="fw-semibold mb-3"><i class="bi bi-info-circle me-2"></i>Required Columns</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="list-unstyled small">
+                                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><strong>admission_number</strong> (required)</li>
+                                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><strong>first_name</strong> (required)</li>
+                                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><strong>last_name</strong> (required)</li>
+                                    <li class="mb-2"><i class="bi bi-check-circle text-success me-2"></i><strong>class_name</strong> (required)</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="list-unstyled small text-muted">
+                                    <li class="mb-2"><i class="bi bi-dash me-2"></i>stream (optional)</li>
+                                    <li class="mb-2"><i class="bi bi-dash me-2"></i>gender (optional)</li>
+                                    <li class="mb-2"><i class="bi bi-dash me-2"></i>parent_phone (optional)</li>
+                                    <li class="mb-2"><i class="bi bi-dash me-2"></i>parent_email (optional)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 justify-content-end">
+                        <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle me-2"></i>Cancel
+                        </button>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="bi bi-upload me-2"></i>Upload Students
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer style="background: #ffffff; border-top: 2px solid #e9ecef; padding: 25px 0; text-align: center;">
     <div class="container">
-        <p class="mb-0">&copy; 2025 FinancSystem. All rights reserved.</p>
+        <p class="mb-0 text-muted">&copy; 2025 FinancSystem. All rights reserved.</p>
     </div>
 </footer>
 
@@ -205,7 +522,102 @@
     }
 
     function exportToCSV() {
-        alert('Export functionality coming soon!');
+        const table = document.getElementById('studentsTable');
+        const rows = Array.from(table.querySelectorAll('tbody tr.student-row'))
+            .filter(row => row.style.display !== 'none');
+        
+        let csv = [];
+        
+        // Add headers
+        csv.push(['#', 'Admission Number', 'First Name', 'Last Name', 'Class', 'Stream', 'Gender', 'Parent Phone', 'Total Fees', 'Fees Paid', 'Balance']);
+        
+        // Add data rows
+        rows.forEach((row, index) => {
+            const admNo = row.querySelector('.badge').textContent.trim();
+            const nameDiv = row.querySelectorAll('td')[2];
+            const names = nameDiv.querySelector('strong').textContent.trim().split(' ');
+            const firstName = names[0] || '';
+            const lastName = names.slice(1).join(' ') || '';
+            const phone = nameDiv.querySelector('small') ? nameDiv.querySelector('small').textContent.trim() : '';
+            const classStream = row.querySelectorAll('td')[3].textContent.trim().split(' ');
+            const className = classStream[0] + ' ' + classStream[1] || '';
+            const stream = classStream[2] || '';
+            const gender = row.querySelectorAll('td')[4].textContent.trim();
+            const totalFees = row.querySelectorAll('td')[5].textContent.replace('KES ', '').trim();
+            const feesPaid = row.querySelectorAll('td')[6].textContent.replace('KES ', '').trim();
+            const balance = row.querySelectorAll('td')[7].textContent.replace('KES ', '').replace('Cleared', '0').trim();
+            
+            csv.push([
+                index + 1,
+                admNo,
+                firstName,
+                lastName,
+                className,
+                stream,
+                gender,
+                phone,
+                totalFees,
+                feesPaid,
+                balance
+            ]);
+        });
+        
+        // Convert to CSV string
+        const csvContent = csv.map(row => 
+            row.map(cell => `"${cell}"`).join(',')
+        ).join('\n');
+        
+        // Download
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'students_' + new Date().toISOString().split('T')[0] + '.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function viewStudent(id, fullName, admNo, className, stream, gender, phone, email, totalFees, feesPaid, balance) {
+        document.getElementById('viewStudentName').textContent = fullName;
+        document.getElementById('viewAdmNo').textContent = admNo;
+        document.getElementById('viewClass').textContent = className + ' ' + stream;
+        document.getElementById('viewGender').textContent = gender || 'Not specified';
+        document.getElementById('viewPhone').textContent = phone || 'Not provided';
+        document.getElementById('viewEmail').textContent = email || 'Not provided';
+        document.getElementById('viewTotalFees').textContent = 'KES ' + parseFloat(totalFees).toLocaleString();
+        document.getElementById('viewFeesPaid').textContent = 'KES ' + parseFloat(feesPaid).toLocaleString();
+        document.getElementById('viewBalance').textContent = 'KES ' + parseFloat(balance).toLocaleString();
+        
+        const modal = new bootstrap.Modal(document.getElementById('viewStudentModal'));
+        modal.show();
+    }
+
+    function editStudent(id, firstName, lastName, admNo, className, stream, gender, phone, email) {
+        document.getElementById('editStudentId').value = id;
+        document.getElementById('editFirstName').value = firstName;
+        document.getElementById('editLastName').value = lastName;
+        document.getElementById('editAdmNo').value = admNo;
+        document.getElementById('editClass').value = className;
+        document.getElementById('editStream').value = stream;
+        document.getElementById('editGender').value = gender || '';
+        document.getElementById('editPhone').value = phone || '';
+        document.getElementById('editEmail').value = email || '';
+        
+        // Update form action with correct student ID
+        document.getElementById('editStudentForm').action = `/accountant/students/${id}/update/`;
+        
+        const modal = new bootstrap.Modal(document.getElementById('editStudentModal'));
+        modal.show();
+    }
+
+    function deleteStudent(id, fullName) {
+        document.getElementById('deleteStudentName').textContent = fullName;
+        document.getElementById('deleteStudentForm').action = `/accountant/students/${id}/delete/`;
+        
+        const modal = new bootstrap.Modal(document.getElementById('deleteStudentModal'));
+        modal.show();
     }
 </script>
 {% endblock %}

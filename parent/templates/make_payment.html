@@ -3,17 +3,13 @@
 {% block title %} Make Payment {% endblock %}
 
 {% block content %}
-<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+<div style="min-height: 100vh; background-color: #f8f9fa; padding: 30px;">
     <div class="container-fluid">
         <!-- Header -->
         <div class="row mb-4">
             <div class="col-12">
-                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);">
-                    <div class="card-body p-4 text-white">
-                        <h2 class="mb-1"><i class="bi bi-credit-card me-2"></i>Make Payment</h2>
-                        <p class="mb-0 opacity-75">Pay school fees for {{ student.full_name }}</p>
-                    </div>
-                </div>
+                <h2 class="fw-bold text-dark mb-1"><i class="bi bi-credit-card me-2" style="color: #28a745;"></i>Make Payment</h2>
+                <p class="text-muted">Pay school fees for <strong>{{ student.full_name }}</strong></p>
             </div>
         </div>
 
@@ -22,7 +18,7 @@
         <div class="row mb-4">
             <div class="col-12">
                 {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert" style="border-radius: 10px; border-left: 4px solid {% if message.tags == 'success' %}#28a745{% elif message.tags == 'error' %}#dc3545{% else %}#17a2b8{% endif %};">
                     <i class="bi bi-{% if 'success' in message.tags %}check-circle{% elif 'danger' in message.tags or 'error' in message.tags %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
                     {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
@@ -32,12 +28,12 @@
         </div>
         {% endif %}
 
-        <div class="row">
+        <div class="row g-4">
             <!-- Payment Form -->
-            <div class="col-lg-8 mb-4">
-                <div class="card border-0 shadow" style="border-radius: 15px;">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
                     <div class="card-header bg-white border-0 p-4">
-                        <h5 class="mb-0"><i class="bi bi-wallet2 me-2 text-primary"></i>Payment Details</h5>
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-wallet2 me-2" style="color: #28a745;"></i>Payment Details</h5>
                     </div>
                     <div class="card-body p-4">
                         <form method="post" id="paymentForm">
@@ -229,10 +225,10 @@
 
                             <!-- Submit Button -->
                             <div class="d-flex gap-2">
-                                <button type="submit" class="btn btn-success btn-lg px-5" id="payButton">
+                                <button type="submit" class="btn btn-lg px-5 fw-semibold shadow-sm" id="payButton" style="background: linear-gradient(135deg, #28a745 0%, #20873a 100%); border: none; color: white; border-radius: 10px;">
                                     <i class="bi bi-check-circle me-2"></i>Pay Now
                                 </button>
-                                <a href="{% url 'parent_dashboard' %}" class="btn btn-outline-secondary btn-lg px-4">
+                                <a href="{% url 'parent_dashboard' %}" class="btn btn-outline-secondary btn-lg px-4 fw-semibold" style="border-radius: 10px;">
                                     <i class="bi bi-x-circle me-2"></i>Cancel
                                 </a>
                             </div>
@@ -242,10 +238,10 @@
             </div>
 
             <!-- Payment Summary -->
-            <div class="col-lg-4 mb-4">
-                <div class="card border-0 shadow" style="border-radius: 15px;">
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
                     <div class="card-header bg-white border-0 p-4">
-                        <h5 class="mb-0"><i class="bi bi-receipt me-2 text-primary"></i>Payment Summary</h5>
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-receipt me-2\" style="color: #28a745;"></i>Payment Summary</h5>
                     </div>
                     <div class="card-body p-4">
                         <div class="mb-3">
@@ -352,9 +348,9 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<footer style="background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%); color: #fff; padding: 20px 0; text-align: center; margin-top: 50px;">
+<footer style="background: #ffffff; border-top: 2px solid #e9ecef; padding: 25px 0; text-align: center; margin-top: 50px;">
     <div class="container">
-        <p class="mb-0">&copy; 2025 FinancSystem. All rights reserved.</p>
+        <p class="mb-0 text-muted">&copy; 2025 FinancSystem. All rights reserved.</p>
     </div>
 </footer>
 {% endblock %}

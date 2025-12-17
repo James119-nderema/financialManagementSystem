@@ -8,5 +8,6 @@ urlpatterns = [
     path('fee-balance/', views.fee_balance, name='fee_balance'),
     path('payment-history/', views.payment_history, name='payment_history'),
     path('make-payment/', views.make_payment, name='make_payment'),
+    path('mpesa-callback/', views.mpesa_callback, name='mpesa_callback'),
     path('logout/', views.parent_logout, name='parent_logout'),
 ]

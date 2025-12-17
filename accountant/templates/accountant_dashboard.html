@@ -3,84 +3,73 @@
 {% block title %} Accountant Dashboard {% endblock %}
 
 {% block content %}
-<div style="min-height: 100vh; background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 100%); padding: 20px;">
+<div style="min-height: 100vh; background-color: #f8f9fa; padding: 30px;">
     <div class="container-fluid">
         <!-- Welcome Header -->
         <div class="row mb-4">
             <div class="col-12">
-                <div class="card border-0 shadow-lg" style="border-radius: 20px; background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);">
-                    <div class="card-body p-4 text-white">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <h2 class="mb-1"><i class="bi bi-calculator-fill me-2"></i>Accountant Dashboard</h2>
-                                <p class="mb-0 opacity-75">Manage school finances and student payments</p>
-                            </div>
-                            <a href="{% url 'home' %}" class="btn btn-light">
-                                <i class="bi bi-box-arrow-left me-2"></i>Logout
-                            </a>
-                        </div>
-                    </div>
-                </div>
+                <h2 class="fw-bold text-dark mb-1"><i class="bi bi-speedometer2 me-2 text-primary"></i>Dashboard</h2>
+                <p class="text-muted">Welcome back! Here's what's happening with your school finances today.</p>
             </div>
         </div>
 
         <!-- Stats Cards -->
-        <div class="row mb-4">
-            <div class="col-md-3 mb-4">
-                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #1a73e8;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3">
-                                <i class="bi bi-people-fill text-primary" style="font-size: 1.5rem;"></i>
+                            <div class="rounded-3 p-3 me-3" style="background-color: #e3f2fd;">
+                                <i class="bi bi-people-fill" style="font-size: 1.8rem; color: #1a73e8;"></i>
                             </div>
                             <div>
-                                <p class="text-muted mb-0 small">Total Students</p>
-                                <h3 class="mb-0">{{ total_students }}</h3>
+                                <p class="text-muted mb-1 small fw-semibold">TOTAL STUDENTS</p>
+                                <h3 class="mb-0 fw-bold text-dark">{{ total_students }}</h3>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 mb-4">
-                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #28a745;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
-                                <i class="bi bi-cash-stack text-success" style="font-size: 1.5rem;"></i>
+                            <div class="rounded-3 p-3 me-3" style="background-color: #d4edda;">
+                                <i class="bi bi-cash-stack" style="font-size: 1.8rem; color: #28a745;"></i>
                             </div>
                             <div>
-                                <p class="text-muted mb-0 small">Total Collected</p>
-                                <h3 class="mb-0 text-success">KES {{ total_collected|floatformat:0|default:"0" }}</h3>
+                                <p class="text-muted mb-1 small fw-semibold">COLLECTED</p>
+                                <h4 class="mb-0 fw-bold" style="color: #28a745;">KES {{ total_collected|floatformat:0|default:"0" }}</h4>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 mb-4">
-                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #dc3545;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-danger bg-opacity-10 p-3 me-3">
-                                <i class="bi bi-exclamation-triangle text-danger" style="font-size: 1.5rem;"></i>
+                            <div class="rounded-3 p-3 me-3" style="background-color: #f8d7da;">
+                                <i class="bi bi-exclamation-triangle" style="font-size: 1.8rem; color: #dc3545;"></i>
                             </div>
                             <div>
-                                <p class="text-muted mb-0 small">Outstanding</p>
-                                <h3 class="mb-0 text-danger">KES {{ total_outstanding|floatformat:0|default:"0" }}</h3>
+                                <p class="text-muted mb-1 small fw-semibold">OUTSTANDING</p>
+                                <h4 class="mb-0 fw-bold" style="color: #dc3545;">KES {{ total_outstanding|floatformat:0|default:"0" }}</h4>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="col-md-3 mb-4">
-                <div class="card border-0 shadow h-100" style="border-radius: 15px;">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #1a73e8;">
                     <div class="card-body p-4">
                         <div class="d-flex align-items-center">
-                            <div class="rounded-circle bg-info bg-opacity-10 p-3 me-3">
-                                <i class="bi bi-file-earmark-text text-info" style="font-size: 1.5rem;"></i>
+                            <div class="rounded-3 p-3 me-3" style="background-color: #e3f2fd;">
+                                <i class="bi bi-file-earmark-text" style="font-size: 1.8rem; color: #1a73e8;"></i>
                             </div>
                             <div>
-                                <p class="text-muted mb-0 small">Total Invoiced</p>
-                                <h3 class="mb-0 text-info">KES {{ total_invoiced|floatformat:0|default:"0" }}</h3>
+                                <p class="text-muted mb-1 small fw-semibold">INVOICED</p>
+                                <h4 class="mb-0 fw-bold text-primary">KES {{ total_invoiced|floatformat:0|default:"0" }}</h4>
                             </div>
                         </div>
                     </div>
@@ -89,13 +78,15 @@
         </div>
 
         <!-- Main Content -->
-        <div class="row">
+        <div class="row g-4">
             <!-- Recent Transactions -->
-            <div class="col-lg-8 mb-4">
-                <div class="card border-0 shadow" style="border-radius: 15px;">
-                    <div class="card-header bg-white border-0 p-4 d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0"><i class="bi bi-receipt me-2 text-primary"></i>Recent Transactions</h5>
-                        <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 fw-semibold"><i class="bi bi-receipt me-2 text-primary"></i>Recent Transactions</h5>
+                            <a href="{% url 'payment_list' %}" class="btn btn-sm btn-outline-primary" style="border-radius: 8px;">View All</a>
+                        </div>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
@@ -106,58 +97,39 @@
                                         <th class="border-0">Adm No</th>
                                         <th class="border-0">Amount</th>
                                         <th class="border-0">Date</th>
-                                        <th class="border-0">Status</th>
+                                        <th class="border-0">Method</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                        <td class="px-4">
-                                            <div class="d-flex align-items-center">
-                                                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">J</div>
-                                                John Kamau
-                                            </div>
-                                        </td>
-                                        <td>ADM001</td>
-                                        <td>KES 25,000</td>
-                                        <td>Dec 08, 2025</td>
-                                        <td><span class="badge bg-success">Completed</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-4">
-                                            <div class="d-flex align-items-center">
-                                                <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">M</div>
-                                                Mary Wanjiku
-                                            </div>
-                                        </td>
-                                        <td>ADM002</td>
-                                        <td>KES 15,000</td>
-                                        <td>Dec 07, 2025</td>
-                                        <td><span class="badge bg-success">Completed</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-4">
-                                            <div class="d-flex align-items-center">
-                                                <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">P</div>
-                                                Peter Ochieng
-                                            </div>
-                                        </td>
-                                        <td>ADM003</td>
-                                        <td>KES 30,000</td>
-                                        <td>Dec 06, 2025</td>
-                                        <td><span class="badge bg-warning">Pending</span></td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-4">
-                                            <div class="d-flex align-items-center">
-                                                <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px;">A</div>
-                                                Alice Muthoni
-                                            </div>
-                                        </td>
-                                        <td>ADM004</td>
-                                        <td>KES 20,000</td>
-                                        <td>Dec 05, 2025</td>
-                                        <td><span class="badge bg-success">Completed</span></td>
-                                    </tr>
+                                    {% if recent_payments %}
+                                        {% for payment in recent_payments %}
+                                        <tr>
+                                            <td class="px-4">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2" style="width: 35px; height: 35px; font-size: 0.9rem;">
+                                                        {{ payment.student.first_name|slice:":1" }}{{ payment.student.last_name|slice:":1" }}
+                                                    </div>
+                                                    {{ payment.student.full_name }}
+                                                </div>
+                                            </td>
+                                            <td>{{ payment.student.admission_number }}</td>
+                                            <td class="fw-semibold text-success">KES {{ payment.amount|floatformat:2 }}</td>
+                                            <td>{{ payment.payment_date|date:"M d, Y" }}</td>
+                                            <td>
+                                                <span class="badge {% if payment.payment_method == 'M-Pesa' %}bg-success{% elif payment.payment_method == 'Bank Transfer' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                                    {{ payment.payment_method }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4 text-muted">
+                                                <i class="bi bi-receipt" style="font-size: 2rem;"></i>
+                                                <p class="mb-0 mt-2">No recent transactions</p>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
                                 </tbody>
                             </table>
                         </div>
@@ -227,9 +199,9 @@
     </div>
 </div>
 
-<footer style="background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%); color: #fff; padding: 20px 0; text-align: center;">
+<footer class="py-4 mt-5" style="background-color: white; border-top: 1px solid #e0e0e0;">
     <div class="container">
-        <p class="mb-0">&copy; 2025 FinancSystem. All rights reserved.</p>
+        <p class="mb-0 text-center" style="color: #6c757d;">&copy; 2025 FinancSystem. All rights reserved.</p>
     </div>
 </footer>
 {% endblock %}

@@ -1,0 +1,293 @@
+{% extends 'account_navbar.html' %}
+
+{% block title %} Financial Reports & Analytics {% endblock %}
+
+{% block content %}
+<div style="min-height: 100vh; background-color: #f8f9fa; padding: 30px;">
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-bar-graph me-2 text-primary"></i>Financial Reports & Analytics</h2>
+                <p class="text-muted">Comprehensive overview of school finances and payment statistics</p>
+            </div>
+        </div>
+
+        <!-- Summary Cards Row 1 -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #1a73e8;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-3 me-3" style="background-color: #e3f2fd;">
+                                <i class="bi bi-people-fill" style="font-size: 1.8rem; color: #1a73e8;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-1 small fw-semibold">TOTAL STUDENTS</p>
+                                <h3 class="mb-0 fw-bold text-dark">{{ total_students }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #28a745;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-3 me-3" style="background-color: #d4edda;">
+                                <i class="bi bi-cash-stack" style="font-size: 1.8rem; color: #28a745;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-1 small fw-semibold">TOTAL COLLECTED</p>
+                                <h4 class="mb-0 fw-bold" style="color: #28a745;">KES {{ total_collected|floatformat:0 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #dc3545;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-3 me-3" style="background-color: #f8d7da;">
+                                <i class="bi bi-exclamation-triangle" style="font-size: 1.8rem; color: #dc3545;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-1 small fw-semibold">OUTSTANDING</p>
+                                <h4 class="mb-0 fw-bold" style="color: #dc3545;">KES {{ total_outstanding|floatformat:0 }}</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; border-left: 4px solid #17a2b8;">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-3 p-3 me-3" style="background-color: #d1ecf1;">
+                                <i class="bi bi-receipt" style="font-size: 1.8rem; color: #17a2b8;"></i>
+                            </div>
+                            <div>
+                                <p class="text-muted mb-1 small fw-semibold">TOTAL PAYMENTS</p>
+                                <h3 class="mb-0 fw-bold text-dark">{{ total_payments }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Method Breakdown and Collection Rate -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-credit-card me-2 text-primary"></i>Payment Methods</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        {% if payment_methods %}
+                            {% for method in payment_methods %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="fw-semibold">
+                                        {% if method.payment_method == 'M-Pesa' %}
+                                            <i class="bi bi-phone text-success me-1"></i>
+                                        {% elif method.payment_method == 'Bank Transfer' %}
+                                            <i class="bi bi-bank text-primary me-1"></i>
+                                        {% else %}
+                                            <i class="bi bi-cash text-secondary me-1"></i>
+                                        {% endif %}
+                                        {{ method.payment_method }}
+                                    </span>
+                                    <span class="text-muted">
+                                        <strong class="text-dark">{{ method.count }}</strong> payments | 
+                                        <strong style="color: #28a745;">KES {{ method.total|floatformat:0 }}</strong>
+                                    </span>
+                                </div>
+                                <div class="progress" style="height: 25px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {{ method.percentage }}%; 
+                                                {% if method.payment_method == 'M-Pesa' %}background-color: #28a745;
+                                                {% elif method.payment_method == 'Bank Transfer' %}background-color: #1a73e8;
+                                                {% else %}background-color: #6c757d;{% endif %}"
+                                         aria-valuenow="{{ method.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                        <strong>{{ method.percentage|floatformat:1 }}%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted py-4">
+                                <i class="bi bi-credit-card" style="font-size: 3rem;"></i>
+                                <p class="mt-3">No payment data available</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 12px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-pie-chart me-2 text-primary"></i>Collection Rate</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <div class="position-relative d-inline-block">
+                                <svg width="200" height="200">
+                                    <circle cx="100" cy="100" r="80" fill="none" stroke="#e9ecef" stroke-width="20"/>
+                                    <circle cx="100" cy="100" r="80" fill="none" stroke="#28a745" stroke-width="20"
+                                            stroke-dasharray="{{ collection_rate_dash }}" 
+                                            stroke-dashoffset="0" 
+                                            transform="rotate(-90 100 100)"
+                                            style="transition: stroke-dasharray 1s ease;"/>
+                                </svg>
+                                <div class="position-absolute top-50 start-50 translate-middle text-center">
+                                    <h2 class="fw-bold mb-0" style="color: #28a745;">{{ collection_rate|floatformat:1 }}%</h2>
+                                    <small class="text-muted">Collected</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="p-3 rounded" style="background-color: #d4edda;">
+                                    <small class="text-muted d-block">Expected</small>
+                                    <strong class="text-success">KES {{ total_expected|floatformat:0 }}</strong>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="p-3 rounded" style="background-color: #f8d7da;">
+                                    <small class="text-muted d-block">Outstanding</small>
+                                    <strong class="text-danger">KES {{ total_outstanding|floatformat:0 }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Class-wise Analysis -->
+        <div class="row g-4 mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <h5 class="mb-0 fw-semibold"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Class-wise Payment Analysis</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if class_analysis %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead style="background-color: #f8f9fa;">
+                                    <tr>
+                                        <th class="border-0 px-4 py-3 small fw-semibold text-muted">CLASS</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">STUDENTS</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">TOTAL FEES</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">COLLECTED</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">OUTSTANDING</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">COLLECTION %</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for class in class_analysis %}
+                                    <tr>
+                                        <td class="px-4 py-3 fw-semibold">{{ class.class_name }}</td>
+                                        <td class="py-3">{{ class.student_count }}</td>
+                                        <td class="py-3">KES {{ class.total_fees|floatformat:0 }}</td>
+                                        <td class="py-3" style="color: #28a745;">KES {{ class.fees_paid|floatformat:0 }}</td>
+                                        <td class="py-3" style="color: #dc3545;">KES {{ class.balance|floatformat:0 }}</td>
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 me-2" style="height: 20px;">
+                                                    <div class="progress-bar bg-success" role="progressbar" 
+                                                         style="width: {{ class.collection_rate }}%"
+                                                         aria-valuenow="{{ class.collection_rate }}" 
+                                                         aria-valuemin="0" aria-valuemax="100">
+                                                    </div>
+                                                </div>
+                                                <span class="fw-semibold">{{ class.collection_rate|floatformat:1 }}%</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-bar-chart text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-3">No class data available</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm" style="border-radius: 12px;">
+                    <div class="card-header bg-white border-0 p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 fw-semibold"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Payments (Last 10)</h5>
+                            <a href="{% url 'payment_list' %}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if recent_payments %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead style="background-color: #f8f9fa;">
+                                    <tr>
+                                        <th class="border-0 px-4 py-3 small fw-semibold text-muted">DATE</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">STUDENT</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">CLASS</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">AMOUNT</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">METHOD</th>
+                                        <th class="border-0 py-3 small fw-semibold text-muted">REFERENCE</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in recent_payments %}
+                                    <tr>
+                                        <td class="px-4 py-3 small">{{ payment.payment_date|date:"M d, Y" }}</td>
+                                        <td class="py-3 fw-semibold">{{ payment.student.full_name }}</td>
+                                        <td class="py-3 small">{{ payment.student.class_name }}</td>
+                                        <td class="py-3 fw-bold" style="color: #28a745;">KES {{ payment.amount|floatformat:2 }}</td>
+                                        <td class="py-3">
+                                            <span class="badge" style="
+                                                {% if payment.payment_method == 'M-Pesa' %}
+                                                background-color: #28a745;
+                                                {% elif payment.payment_method == 'Bank Transfer' %}
+                                                background-color: #1a73e8;
+                                                {% else %}
+                                                background-color: #6c757d;
+                                                {% endif %}
+                                            ">{{ payment.payment_method }}</span>
+                                        </td>
+                                        <td class="py-3 small text-muted">{{ payment.reference_number|default:"N/A" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-5">
+                            <i class="bi bi-receipt text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-3">No recent payments</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="py-4 mt-5" style="background-color: white; border-top: 1px solid #e0e0e0;">
+    <div class="container">
+        <p class="mb-0 text-center" style="color: #6c757d;">&copy; 2025 FinancSystem. All rights reserved.</p>
+    </div>
+</footer>
+{% endblock %}
